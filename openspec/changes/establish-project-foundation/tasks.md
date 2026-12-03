@@ -4,10 +4,10 @@ Branch: `feature/project-foundation` (from `develop`). Commit at least once per 
 
 ## 1. Maven build and Java 8 compatibility
 
-- [ ] 1.1 Create the root aggregator `pom.xml` (`sst-hub-parent`) with source/target 1.8, pinned plugin versions (compiler, surefire, war, enforcer, dependency), `dependencyManagement` (javaee-api 8.0.1 provided, JUnit 5.10.x, Mockito 4.11) and enforcer rules `requireJavaVersion [1.8,1.9)` and `enforceBytecodeVersion` (max 52); verify `./mvnw validate` passes on JDK 8 and fails with the explicit message on JDK 21
-- [ ] 1.2 Add the Maven Wrapper pinned to Maven 3.9.x and verify `./mvnw -v` reports Java 1.8
-- [ ] 1.3 Create the `backend` and `legacy-soap-provider` modules (packaging `war`, `finalName`, `jboss-web.xml` context roots); verify `./mvnw clean package` produces both WARs and `./mvnw -pl legacy-soap-provider package` produces only the provider WAR
-- [ ] 1.4 Verify compatibility guarantees: `javap -v` on a compiled class shows `major version: 52`; a temporary Java 9+ API usage (e.g. `List.of`) breaks the build; remove the temporary code
+- [x] 1.1 Create the root aggregator `pom.xml` (`sst-hub-parent`) with source/target 1.8, pinned plugin versions (compiler, surefire, war, enforcer, dependency), `dependencyManagement` (javaee-api 8.0.1 provided, JUnit 5.10.x, Mockito 4.11) and enforcer rules `requireJavaVersion [1.8,1.9)` and `enforceBytecodeVersion` (max 52); verify `./mvnw validate` passes on JDK 8 and fails with the explicit message on JDK 21
+- [x] 1.2 Add the Maven Wrapper pinned to Maven 3.9.x and verify `./mvnw -v` reports Java 1.8
+- [x] 1.3 Create the `backend` and `legacy-soap-provider` modules (packaging `war`, `finalName`, `jboss-web.xml` context roots); verify `./mvnw clean package` produces both WARs and `./mvnw -pl legacy-soap-provider package` produces only the provider WAR
+- [x] 1.4 Verify compatibility guarantees: `javap -v` on a compiled class shows `major version: 52`; a temporary Java 9+ API usage (e.g. `List.of`) breaks the build; remove the temporary code
 
 ## 2. Mock clinic SOAP provider (WSDL-first)
 
