@@ -89,4 +89,17 @@ $employees = Invoke-RestMethod -Uri "$api/employees?companyId=$companyId&q=39053
 if ($employees.totalItems -lt 1 -or $employees.items[0].maskedCpf -ne '***.533.447-**') { Fail 'employee not found or CPF not masked' }
 Pass 'employee registered and found with masked CPF'
 
+# 5. Exams: schedule a periodic exam (409 when one is already open), register it as performed.
+$employeeId = $employees.items[0].id
+Invoke-Register "$api/exams" @{ employeeId = $employeeId; examType = 'PERIODIC'; scheduledDate = (Get-Date).AddDays(30).ToString('yyyy-MM-dd') }
+$scheduled = Invoke-RestMethod -Uri "$api/exams?employeeId=$employeeId&type=PERIODIC&status=SCHEDULED" -TimeoutSec 15
+if ($scheduled.totalItems -ge 1) {
+    $exam = Invoke-RestMethod -Uri "$api/exams/$($scheduled.items[0].id)" -TimeoutSec 15
+    Invoke-RestMethod -Uri "$api/exams/$($exam.id)/performed" -Method Post -ContentType 'application/json' `
+        -Body (@{ version = $exam.version } | ConvertTo-Json -Compress) -TimeoutSec 15 | Out-Null
+}
+$pending = Invoke-RestMethod -Uri "$api/exams?employeeId=$employeeId&type=PERIODIC&status=RESULT_PENDING" -TimeoutSec 15
+if ($pending.totalItems -ne 1) { Fail 'periodic exam is not awaiting its result' }
+Pass 'exam scheduled and registered as performed (awaiting result)'
+
 Write-Host 'Smoke test passed.'

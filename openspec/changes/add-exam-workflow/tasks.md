@@ -22,7 +22,7 @@ Branch: `feature/exam-workflow` (from `develop`). Commit at least once per task 
 ## 5. REST API
 
 - [x] 5.1 Add the 409 mappers (`INVALID_STATE_TRANSITION`, `CONCURRENT_MODIFICATION`), `ExamResource` (schedule, search, detail, performed, reschedule, cancel, clinic-reference) and DTOs with unit tests; verify on the running stack with a UTF-8 API script covering 201, 200, 400, 404 and both 409 codes
-- [ ] 5.2 Extend both smoke scripts to schedule an exam (accepting an existing open exam on reruns), register it as performed and check the status; verify both pass twice in a row
+- [x] 5.2 Extend both smoke scripts to schedule an exam (accepting an existing open exam on reruns), register it as performed and check the status; verify both pass twice in a row
 
 ## 6. Web console
 

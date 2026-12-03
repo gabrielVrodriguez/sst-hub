@@ -52,4 +52,18 @@ EMPLOYEES="$(curl -fs "$API/employees?companyId=$COMPANY_ID&q=390533")" || fail 
 echo "$EMPLOYEES" | grep -q '"maskedCpf":"\*\*\*.533.447-\*\*"' || fail "employee not found or CPF not masked: $EMPLOYEES"
 pass "employee registered and found with masked CPF"
 
+# 5. Exams: schedule a periodic exam (409 when one is already open), register it as performed.
+EMPLOYEE_ID="$(echo "$EMPLOYEES" | sed -n 's/.*"id":\([0-9][0-9]*\).*/\1/p')"
+EXAM_DATE="$(date -d '+30 days' +%F 2>/dev/null || date -v+30d +%F)"
+code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$API/exams" -H "$JSON"   -d "{\"employeeId\":$EMPLOYEE_ID,\"examType\":\"PERIODIC\",\"scheduledDate\":\"$EXAM_DATE\"}")
+[ "$code" = "201" ] || [ "$code" = "409" ] || fail "exam scheduling returned HTTP $code"
+SCHEDULED="$(curl -fs "$API/exams?employeeId=$EMPLOYEE_ID&type=PERIODIC&status=SCHEDULED")" || fail "exam search failed"
+EXAM_ID="$(echo "$SCHEDULED" | sed -n 's/.*"id":\([0-9][0-9]*\).*/\1/p')"
+if [ -n "$EXAM_ID" ]; then
+  VERSION="$(curl -fs "$API/exams/$EXAM_ID" | sed -n 's/.*"version":\([0-9][0-9]*\).*/\1/p')"
+  curl -fs -o /dev/null -X POST "$API/exams/$EXAM_ID/performed" -H "$JSON" -d "{\"version\":$VERSION}"     || fail "registering the exam as performed failed"
+fi
+curl -fs "$API/exams?employeeId=$EMPLOYEE_ID&type=PERIODIC&status=RESULT_PENDING" | grep -q '"totalItems":1'   || fail "periodic exam is not awaiting its result"
+pass "exam scheduled and registered as performed (awaiting result)"
+
 echo "Smoke test passed."
