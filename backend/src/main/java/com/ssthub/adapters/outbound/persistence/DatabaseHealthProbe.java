@@ -42,7 +42,11 @@ public class DatabaseHealthProbe implements HealthProbe {
                     : DependencyHealth.down(NAME, "Connection validation failed");
         } catch (SQLException e) {
             // SQLState identifies the failure class without exposing hosts or credentials.
-            return DependencyHealth.down(NAME, "Database unavailable (SQLState " + e.getSQLState() + ")");
+            // Pool-level failures (e.g. no connection obtainable) carry no SQLState.
+            String sqlState = e.getSQLState();
+            return DependencyHealth.down(NAME, sqlState == null
+                    ? "Database unavailable"
+                    : "Database unavailable (SQLState " + sqlState + ")");
         }
     }
 }

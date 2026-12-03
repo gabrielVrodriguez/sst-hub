@@ -62,4 +62,15 @@ class DatabaseHealthProbeTest {
         assertFalse(health.isUp());
         assertEquals("Database unavailable (SQLState 08001)", health.getDetail());
     }
+
+    @Test
+    @DisplayName("a pool failure without SQLState reports DOWN with a generic summary")
+    void poolFailureWithoutSqlStateIsDown() throws SQLException {
+        when(dataSource.getConnection()).thenThrow(new SQLException("IJ000453: Unable to get managed connection"));
+
+        DependencyHealth health = new DatabaseHealthProbe(dataSource).check();
+
+        assertFalse(health.isUp());
+        assertEquals("Database unavailable", health.getDetail());
+    }
 }

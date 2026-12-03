@@ -20,8 +20,11 @@ public class HealthResource {
 
     private HealthCheckService healthCheckService;
 
-    /** Required by CDI for proxying; not used directly. */
-    protected HealthResource() {
+    /**
+     * Required by CDI for proxying and by RESTEasy's resource validation, which only accepts
+     * public constructors. Instances are still created by CDI through the {@code @Inject} constructor.
+     */
+    public HealthResource() {
     }
 
     @Inject
