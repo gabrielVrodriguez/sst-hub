@@ -150,6 +150,16 @@ class OccupationalExamTest {
         }
 
         @Test
+        @DisplayName("clinic reference can also be set while RESULT_PENDING (clinics issue it at the visit)")
+        void clinicReferenceWhileAwaitingResult() {
+            OccupationalExam exam = withStatus(ExamStatus.RESULT_PENDING);
+
+            exam.assignClinicReference("SIM-0001-FIT");
+
+            assertEquals("SIM-0001-FIT", exam.getClinicReference());
+        }
+
+        @Test
         @DisplayName("clinic reference can be set or cleared while SCHEDULED")
         void clinicReference() {
             OccupationalExam exam = scheduled();
@@ -165,13 +175,12 @@ class OccupationalExamTest {
     class ForbiddenTransitions {
 
         @Test
-        @DisplayName("RESULT_PENDING cannot be performed again, rescheduled or get a new reference")
+        @DisplayName("RESULT_PENDING cannot be performed again or rescheduled")
         void resultPending() {
             OccupationalExam exam = withStatus(ExamStatus.RESULT_PENDING);
 
             assertThrows(InvalidStateTransitionException.class, () -> exam.markPerformed(NOW));
             assertThrows(InvalidStateTransitionException.class, () -> exam.reschedule(TODAY.plusDays(20), TODAY, NOW));
-            assertThrows(InvalidStateTransitionException.class, () -> exam.assignClinicReference("CLN-9"));
             assertEquals(ExamStatus.RESULT_PENDING, exam.getStatus());
         }
 
@@ -197,6 +206,60 @@ class OccupationalExamTest {
                     () -> withStatus(ExamStatus.CANCELLED).reschedule(TODAY.plusDays(20), TODAY, NOW));
 
             assertEquals("Não é possível reagendar um exame com status \"Cancelado\".", error.getMessage());
+        }
+    }
+
+    @Nested
+    class Completion {
+
+        private OccupationalExam awaitingResult() {
+            return OccupationalExam.restore(1L, 10L, ExamType.PERIODIC, TODAY, ExamStatus.RESULT_PENDING, "SIM-0001-FIT", null, 4);
+        }
+
+        private ExamResult result(String reference, ProfessionalConclusion conclusion) {
+            return new ExamResult(reference, conclusion, Instant.parse("2026-12-03T12:00:00Z"), "PRF-SIM-0001");
+        }
+
+        @Test
+        @DisplayName("a result for the exam's reference completes it and records the conclusion in the history")
+        void complete() {
+            OccupationalExam exam = awaitingResult();
+
+            exam.complete(result("sim-0001-fit", ProfessionalConclusion.FIT), NOW);
+
+            assertEquals(ExamStatus.COMPLETED, exam.getStatus());
+            assertEquals(ProfessionalConclusion.FIT, exam.getResult().getConclusion());
+            ExamStatusChange change = exam.getPendingStatusChanges().get(0);
+            assertEquals(ExamStatus.RESULT_PENDING, change.getFrom());
+            assertEquals(ExamStatus.COMPLETED, change.getTo());
+            assertEquals("Resultado recebido da clínica: Apto.", change.getNote());
+        }
+
+        @Test
+        @DisplayName("a result for another reference is rejected and the exam is unchanged")
+        void referenceMismatch() {
+            OccupationalExam exam = awaitingResult();
+
+            DomainValidationException error = assertThrows(DomainValidationException.class,
+                    () -> exam.complete(result("SIM-0002-FIT", ProfessionalConclusion.FIT), NOW));
+
+            assertEquals("clinicReference", fields(error));
+            assertEquals(ExamStatus.RESULT_PENDING, exam.getStatus());
+            assertNull(exam.getResult());
+        }
+
+        @Test
+        @DisplayName("only exams awaiting the result can be completed; a completed exam keeps its first result")
+        void onlyFromResultPending() {
+            OccupationalExam completed = OccupationalExam.restore(1L, 10L, ExamType.PERIODIC, TODAY, ExamStatus.COMPLETED,
+                    "SIM-0001-FIT", null, 5, result("SIM-0001-FIT", ProfessionalConclusion.FIT));
+
+            assertThrows(InvalidStateTransitionException.class,
+                    () -> completed.complete(result("SIM-0001-FIT", ProfessionalConclusion.UNFIT), NOW));
+            assertEquals(ProfessionalConclusion.FIT, completed.getResult().getConclusion());
+            assertThrows(InvalidStateTransitionException.class,
+                    () -> scheduled().complete(result("CLN-1001", ProfessionalConclusion.FIT), NOW));
+            assertThrows(InvalidStateTransitionException.class, () -> completed.assignClinicReference("X"));
         }
     }
 }

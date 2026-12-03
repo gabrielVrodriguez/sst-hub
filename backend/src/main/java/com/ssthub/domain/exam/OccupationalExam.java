@@ -1,5 +1,6 @@
 package com.ssthub.domain.exam;
 
+import com.ssthub.domain.DomainValidationException;
 import com.ssthub.domain.Violations;
 
 import java.time.Instant;
@@ -13,7 +14,7 @@ import java.util.Objects;
 /**
  * An occupational exam scheduled for an employee, with an explicit lifecycle:
  * <pre>
- *   SCHEDULED --markPerformed--> RESULT_PENDING --(M3: result)--> COMPLETED
+ *   SCHEDULED --markPerformed--> RESULT_PENDING --complete(result)--> COMPLETED
  *   SCHEDULED --reschedule-----> SCHEDULED
  *   SCHEDULED | RESULT_PENDING --cancel--> CANCELLED
  * </pre>
@@ -36,6 +37,7 @@ public class OccupationalExam {
     private ExamStatus status;
     private String clinicReference;
     private String cancellationReason;
+    private ExamResult result;
     private final List<ExamStatusChange> pendingChanges = new ArrayList<>();
 
     private OccupationalExam(Long id, Long employeeId, ExamType type, LocalDate scheduledDate, ExamStatus status,
@@ -70,13 +72,22 @@ public class OccupationalExam {
         return exam;
     }
 
-    /** Rebuilds a persisted exam (no pending history). */
+    /** Rebuilds a persisted exam without a result (no pending history). */
     public static OccupationalExam restore(Long id, Long employeeId, ExamType type, LocalDate scheduledDate,
                                            ExamStatus status, String clinicReference, String cancellationReason,
                                            int version) {
-        return new OccupationalExam(Objects.requireNonNull(id, "id"), Objects.requireNonNull(employeeId, "employeeId"),
+        return restore(id, employeeId, type, scheduledDate, status, clinicReference, cancellationReason, version, null);
+    }
+
+    /** Rebuilds a persisted exam, with its clinic result when it is completed (no pending history). */
+    public static OccupationalExam restore(Long id, Long employeeId, ExamType type, LocalDate scheduledDate,
+                                           ExamStatus status, String clinicReference, String cancellationReason,
+                                           int version, ExamResult result) {
+        OccupationalExam exam = new OccupationalExam(Objects.requireNonNull(id, "id"), Objects.requireNonNull(employeeId, "employeeId"),
                 Objects.requireNonNull(type, "type"), Objects.requireNonNull(scheduledDate, "scheduledDate"),
                 Objects.requireNonNull(status, "status"), clinicReference, cancellationReason, version);
+        exam.result = result;
+        return exam;
     }
 
     /** The exam was performed at the clinic; its result is now awaited. */
@@ -112,9 +123,30 @@ public class OccupationalExam {
         cancellationReason = validReason;
     }
 
-    /** Sets or clears (blank) the clinic's protocol number; only while the exam is scheduled. */
+    /**
+     * Records the clinic's validated result and completes the exam. Only an exam awaiting its result
+     * can be completed, and only with a result for its own clinic reference; COMPLETED is terminal,
+     * so a second (possibly conflicting) result is always rejected.
+     */
+    public void complete(ExamResult clinicResult, Instant now) {
+        requireStatus("registrar o resultado de um exame", ExamStatus.RESULT_PENDING);
+        Objects.requireNonNull(clinicResult, "clinicResult");
+        if (clinicReference == null || !clinicReference.equalsIgnoreCase(clinicResult.getExternalReference())) {
+            throw DomainValidationException.of("clinicReference", "O resultado recebido não corresponde ao protocolo do exame.");
+        }
+        record(status, ExamStatus.COMPLETED, now, "Resultado recebido da clínica: " + clinicResult.getConclusion().getLabel() + ".");
+        status = ExamStatus.COMPLETED;
+        result = clinicResult;
+    }
+
+    /**
+     * Sets or clears (blank) the clinic's protocol number while the exam is open: clinics usually
+     * issue it at the visit, after the exam was registered as performed.
+     */
     public void assignClinicReference(String reference) {
-        requireStatus("alterar o protocolo da clínica de um exame", ExamStatus.SCHEDULED);
+        if (!status.isOpen()) {
+            throw new InvalidStateTransitionException(status, "alterar o protocolo da clínica de um exame");
+        }
         Violations violations = new Violations();
         String validReference = violations.optionalText("clinicReference", reference, CLINIC_REFERENCE_MAX, "Protocolo da clínica");
         violations.throwIfAny();
@@ -171,6 +203,11 @@ public class OccupationalExam {
 
     public String getCancellationReason() {
         return cancellationReason;
+    }
+
+    /** The clinic result; present only for completed exams. */
+    public ExamResult getResult() {
+        return result;
     }
 
     /** Optimistic-locking version as loaded; clients must send it back with every action. */

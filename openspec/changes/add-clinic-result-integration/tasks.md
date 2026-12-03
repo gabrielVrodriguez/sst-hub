@@ -8,8 +8,8 @@ Branch: `feature/clinic-result-integration` (from `feature/exam-workflow`, which
 
 ## 2. Schema and domain
 
-- [ ] 2.1 Write `V4__create_exam_result_and_clinic_log.sql` (`exam_result` keyed by exam, `clinic_request_log`, CHECK constraints, index); verify it applies after V1–V3 on an empty MySQL 8.4
-- [ ] 2.2 Implement `ProfessionalConclusion`, `ExamResult`, `OccupationalExam.complete` and the clinic reference rule for open exams; verify with domain unit tests (completion, reference mismatch, terminal status, history note)
+- [x] 2.1 Write `V4__create_exam_result_and_clinic_log.sql` (`exam_result` keyed by exam, `clinic_request_log`, CHECK constraints, index); verify it applies after V1–V3 on an empty MySQL 8.4
+- [x] 2.2 Implement `ProfessionalConclusion`, `ExamResult`, `OccupationalExam.complete` and the clinic reference rule for open exams; verify with domain unit tests (completion, reference mismatch, terminal status, history note)
 
 ## 3. Application
 
