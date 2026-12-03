@@ -34,7 +34,8 @@ class ExamResponseTest {
 
         ExamResponse response = ExamResponse.from(new ExamDetails(exam, employee, company, Arrays.asList(
                 new ExamStatusChange(null, ExamStatus.SCHEDULED, at, "Agendado."),
-                new ExamStatusChange(ExamStatus.SCHEDULED, ExamStatus.CANCELLED, at.plusSeconds(60), "Motivo"))));
+                new ExamStatusChange(ExamStatus.SCHEDULED, ExamStatus.CANCELLED, at.plusSeconds(60), "Motivo")),
+                java.util.Collections.<com.ssthub.application.exam.ClinicRequestEntry>emptyList()));
 
         assertEquals("RETURN_TO_WORK", response.getExamType());
         assertEquals("CANCELLED", response.getStatus());

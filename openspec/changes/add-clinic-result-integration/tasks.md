@@ -13,7 +13,7 @@ Branch: `feature/clinic-result-integration` (from `feature/exam-workflow`, which
 
 ## 3. Application
 
-- [ ] 3.1 Define `ClinicResultGateway`, `ClinicResultLookup`, the clinic exceptions, the `ClinicRequestLog` port and `ExamResultService.requestResult` (no transaction around the call, version re-check in `ExamService.recordResult`, log in `REQUIRES_NEW`); verify with Mockito tests (precondition failures skip the gateway, every outcome logged, stale version rejected)
+- [x] 3.1 Define `ClinicResultGateway`, `ClinicResultLookup`, the clinic exceptions, the `ClinicRequestLog` port and `ExamResultService.requestResult` (no transaction around the call, version re-check in `ExamService.recordResult`, log in `REQUIRES_NEW`); verify with Mockito tests (precondition failures skip the gateway, every outcome logged, stale version rejected)
 
 ## 4. SOAP adapter
 

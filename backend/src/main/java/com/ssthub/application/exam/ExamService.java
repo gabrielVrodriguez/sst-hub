@@ -10,6 +10,7 @@ import com.ssthub.application.employee.EmployeeRepository;
 import com.ssthub.domain.DomainValidationException;
 import com.ssthub.domain.company.Company;
 import com.ssthub.domain.employee.Employee;
+import com.ssthub.domain.exam.ExamResult;
 import com.ssthub.domain.exam.OccupationalExam;
 
 import javax.enterprise.context.ApplicationScoped;
@@ -29,11 +30,13 @@ import java.util.function.Consumer;
 public class ExamService {
 
     public static final String RESOURCE = "Exame";
+    static final int RECENT_CLINIC_REQUESTS = 10;
     static final String STALE_MESSAGE = "O exame foi alterado por outra operação. Recarregue a página e tente novamente.";
 
     private ExamRepository exams;
     private EmployeeRepository employees;
     private CompanyRepository companies;
+    private ClinicRequestLog clinicRequests;
     private Clock clock;
 
     /** Required by CDI to create the client proxy. */
@@ -41,10 +44,12 @@ public class ExamService {
     }
 
     @Inject
-    public ExamService(ExamRepository exams, EmployeeRepository employees, CompanyRepository companies, Clock clock) {
+    public ExamService(ExamRepository exams, EmployeeRepository employees, CompanyRepository companies,
+                       ClinicRequestLog clinicRequests, Clock clock) {
         this.exams = exams;
         this.employees = employees;
         this.companies = companies;
+        this.clinicRequests = clinicRequests;
         this.clock = clock;
     }
 
@@ -92,6 +97,14 @@ public class ExamService {
         });
     }
 
+    /**
+     * Records a validated clinic result and completes the exam, in its own transaction, re-checking
+     * the version the client loaded before the (non-transactional) clinic call.
+     */
+    public ExamDetails recordResult(Long id, int expectedVersion, ExamResult result) {
+        return change(id, expectedVersion, exam -> exam.complete(result, clock.instant()));
+    }
+
     private ExamDetails change(Long id, int expectedVersion, Consumer<OccupationalExam> action) {
         OccupationalExam exam = find(id);
         if (exam.getVersion() != expectedVersion) {
@@ -116,7 +129,8 @@ public class ExamService {
                 .orElseThrow(() -> new IllegalStateException("Employee missing for exam " + exam.getId()));
         Company company = companies.findById(employee.getCompanyId())
                 .orElseThrow(() -> new IllegalStateException("Company missing for employee " + employee.getId()));
-        return new ExamDetails(exam, employee, company, exams.history(exam.getId()));
+        return new ExamDetails(exam, employee, company, exams.history(exam.getId()),
+                clinicRequests.recent(exam.getId(), RECENT_CLINIC_REQUESTS));
     }
 
     private LocalDate today() {

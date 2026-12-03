@@ -32,6 +32,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -53,9 +54,11 @@ class ExamServiceTest {
     private EmployeeRepository employees;
     @Mock
     private CompanyRepository companies;
+    @Mock
+    private ClinicRequestLog clinicRequests;
 
     private ExamService service() {
-        return new ExamService(exams, employees, companies, CLOCK);
+        return new ExamService(exams, employees, companies, clinicRequests, CLOCK);
     }
 
     private static OccupationalExam stored(ExamStatus status, int version) {
@@ -66,6 +69,7 @@ class ExamServiceTest {
         lenient().when(employees.findById(10L)).thenReturn(Optional.of(EMPLOYEE));
         lenient().when(companies.findById(1L)).thenReturn(Optional.of(COMPANY));
         lenient().when(exams.history(any())).thenReturn(Collections.emptyList());
+        lenient().when(clinicRequests.recent(any(), anyInt())).thenReturn(Collections.emptyList());
     }
 
     @Test
