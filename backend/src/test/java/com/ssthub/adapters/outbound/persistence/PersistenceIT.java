@@ -41,6 +41,7 @@ abstract class PersistenceIT {
     @BeforeEach
     void cleanTables() {
         inTransaction(entityManager -> {
+            entityManager.createNativeQuery("DELETE FROM s2220_receipt").executeUpdate();
             entityManager.createNativeQuery("DELETE FROM outbox_event").executeUpdate();
             entityManager.createNativeQuery("DELETE FROM aso").executeUpdate();
             entityManager.createNativeQuery("DELETE FROM clinic_request_log").executeUpdate();
