@@ -36,4 +36,20 @@ echo "$RESPONSE" | grep -q 'resultStatus>COMPLETED<' || fail "unexpected getExam
 echo "$RESPONSE" | grep -q 'professionalConclusion>FIT<' || fail "unexpected getExamResult conclusion: $RESPONSE"
 pass "getExamResult(CLN-1001) returned COMPLETED/FIT"
 
+# 4. Registry: register a company and an employee (201, or 409 when the script already ran), then find them.
+API="$BASE_URL/sst-hub-backend/api"
+JSON='Content-Type: application/json'
+code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$API/companies" -H "$JSON"   -d '{"legalName":"Smoke Test Industria Ltda","cnpj":"SS.T00.000/0001-40"}')
+[ "$code" = "201" ] || [ "$code" = "409" ] || fail "company registration returned HTTP $code"
+COMPANIES="$(curl -fs "$API/companies?q=SST00000000140")" || fail "company search failed"
+COMPANY_ID="$(echo "$COMPANIES" | sed -n 's/.*"id":\([0-9][0-9]*\).*/\1/p')"
+[ -n "$COMPANY_ID" ] || fail "registered company not found by CNPJ: $COMPANIES"
+pass "company registered and found by alphanumeric CNPJ (id $COMPANY_ID)"
+
+code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$API/employees" -H "$JSON"   -d "{\"companyId\":$COMPANY_ID,\"cpf\":\"390.533.447-05\",\"fullName\":\"Smoke Test Worker\",\"birthDate\":\"1990-01-15\",\"admissionDate\":\"2024-03-01\",\"jobTitle\":\"Operator\",\"department\":\"Production\"}")
+[ "$code" = "201" ] || [ "$code" = "409" ] || fail "employee registration returned HTTP $code"
+EMPLOYEES="$(curl -fs "$API/employees?companyId=$COMPANY_ID&q=390533")" || fail "employee search failed"
+echo "$EMPLOYEES" | grep -q '"maskedCpf":"\*\*\*.533.447-\*\*"' || fail "employee not found or CPF not masked: $EMPLOYEES"
+pass "employee registered and found with masked CPF"
+
 echo "Smoke test passed."
