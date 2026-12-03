@@ -29,5 +29,32 @@
 
     <build>
         <finalName>legacy-soap-provider</finalName>
+
+        <plugins>
+            <!-- WSDL-first: generate the service endpoint interface and JAXB types from the versioned contract. -->
+            <plugin>
+                <groupId>com.sun.xml.ws</groupId>
+                <artifactId>jaxws-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>generate-clinic-contract</id>
+                        <goals>
+                            <goal>wsimport</goal>
+                        </goals>
+                        <configuration>
+                            <wsdlDirectory>${project.basedir}/src/main/webapp/WEB-INF/wsdl</wsdlDirectory>
+                            <wsdlFiles>
+                                <wsdlFile>clinic-result-service.wsdl</wsdlFile>
+                            </wsdlFiles>
+                            <wsdlLocation>WEB-INF/wsdl/clinic-result-service.wsdl</wsdlLocation>
+                            <packageName>com.ssthub.provider.clinic.contract</packageName>
+                            <sourceDestDir>${project.build.directory}/generated-sources/wsimport</sourceDestDir>
+                            <xnocompile>true</xnocompile>
+                            <keep>true</keep>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
     </build>
 </project>
