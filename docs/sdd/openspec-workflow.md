@@ -45,19 +45,12 @@ The `spec-driven` schema produces the standard artifacts:
 Official schema reference: https://openspec.dev/docs/schemas/spec-driven
 Configuration reference: https://openspec.dev/docs/configuration/config-yaml
 
-## First change to create
+## Changes per milestone
 
-Use the existing foundation checklist only as source material:
-
-`docs/bootstrap/initial-foundation/`
-
-In Claude Code, start with:
-
-```text
-/openspec-propose Establish the Java 8 and WildFly project foundation
-```
-
-The first change should prove the local toolchain, Maven Java 8 compilation, the main backend WAR, the separate mock SOAP provider WAR, WSDL availability/consumption and deployment on the selected WildFly version. Keep business features out of this foundation change.
+Each roadmap milestone (Blueprint section 17) is one OpenSpec change. The first one,
+`establish-project-foundation` (M0), proved the toolchain, the Java 8 build, both WARs on
+WildFly, the WSDL-first contract, the health check, the containerized runtime and the web
+console shell, without business features.
 
 Use `/openspec-explore` before proposing only if a genuine technical uncertainty needs investigation. Review and approve all generated artifacts before invoking `/openspec-apply-change`.
 

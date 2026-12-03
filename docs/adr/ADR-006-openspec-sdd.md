@@ -19,7 +19,7 @@ Adopt OpenSpec 2.x with its built-in `spec-driven` schema as the single official
 - Store active changes in `openspec/changes/`, accepted capability specifications in `openspec/specs/`, and completed changes in `openspec/changes/archive/`.
 - Keep the Blueprint and ADRs as product-wide and durable architecture documentation, respectively.
 
-The earlier `specs/001-project-foundation/` draft is retained under `docs/bootstrap/initial-foundation/` as reference material for the first OpenSpec change. It is not a parallel specification source of truth.
+An earlier foundation draft served as input to the first OpenSpec change (`establish-project-foundation`) and was removed once that change superseded it; there is no parallel specification source of truth.
 
 ## Consequences
 
