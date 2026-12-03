@@ -6,7 +6,7 @@ Every occupational-health workflow starts from two records: the company and its 
 
 ## What Changes
 
-- Company registry: register, view, edit and search companies. Each company has a legal name, an optional trade name and a CNPJ that is check-digit validated and unique.
+- Company registry: register, view, edit and search companies. Each company has a legal name, an optional trade name and a CNPJ that is check-digit validated and unique, in both the numeric and the alphanumeric format (IN RFB 2.229/2024, issued since July 2026).
 - Employee registry: register, view, edit and search employees linked to an existing company. Each employee has a full name, a check-digit-validated CPF that is unique within the company, a birth date, an admission date, a job title, a department and an optional registration number. The CPF is masked in lists.
 - REST API under `/api/companies` and `/api/employees` with pagination and filtering.
 - Shared API conventions: a single error body with field-level validation errors, and a single pagination envelope.
@@ -16,7 +16,7 @@ Every occupational-health workflow starts from two records: the company and its 
 
 ### Assumptions to confirm in review
 
-- CNPJ and CPF are stored as digits only, accepted with or without punctuation, and displayed formatted.
+- CNPJ and CPF are stored normalized (no punctuation; the CNPJ in uppercase, since it may contain letters), accepted with or without punctuation, and displayed formatted.
 - A company's CNPJ, and an employee's company and CPF, cannot be changed after creation. Correcting them means registering a new record.
 - The CPF is unique per company, not globally, because the same person may work for two client companies.
 - An employee must be at least 14 years old on the admission date (the minimum legal working age for apprentices in Brazil). An admission date in the future is allowed, because admission exams happen before admission.

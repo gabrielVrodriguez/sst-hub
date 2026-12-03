@@ -18,11 +18,19 @@ The system SHALL register a company with a required legal name (2 to 150 charact
 - **THEN** the registration is rejected with a validation error for `legalName`
 
 ### Requirement: CNPJ validation
-The CNPJ SHALL be accepted with or without punctuation, SHALL have 14 digits with valid check digits and SHALL NOT be a sequence of identical digits. It SHALL be stored as digits and displayed in the `00.000.000/0000-00` format.
+The CNPJ SHALL support both the numeric and the alphanumeric format (Receita Federal, IN RFB 2.229/2024): 12 characters A–Z or 0–9 followed by 2 numeric check digits computed with modulo 11 over each character's value (ASCII code minus 48). It SHALL be accepted with or without punctuation and in any letter case, SHALL NOT be a sequence of identical characters, SHALL be stored as 14 uppercase characters and displayed as `XX.XXX.XXX/XXXX-00`.
 
-#### Scenario: Formatted input
+#### Scenario: Formatted numeric input
 - **WHEN** a user registers a company with CNPJ `11.222.333/0001-81`
 - **THEN** the CNPJ is accepted and stored as `11222333000181`
+
+#### Scenario: Alphanumeric CNPJ
+- **WHEN** a user registers a company with CNPJ `12.abc.345/01de-35`
+- **THEN** the CNPJ is accepted, stored as `12ABC34501DE35` and displayed as `12.ABC.345/01DE-35`
+
+#### Scenario: Letters in the check digits
+- **WHEN** a user registers a company with CNPJ `12.ABC.345/01DE-3A`
+- **THEN** the registration is rejected with a validation error for `cnpj`
 
 #### Scenario: Invalid check digits
 - **WHEN** a user registers a company with CNPJ `11.222.333/0001-80`
@@ -51,7 +59,7 @@ The system SHALL allow the legal name and trade name of an existing company to b
 - **THEN** the update is rejected with a validation error for `cnpj` and the company is unchanged
 
 ### Requirement: Search companies
-The system SHALL list companies ordered by legal name, paginated, optionally filtered by a search term that matches part of the legal or trade name (case-insensitive) or the CNPJ digits.
+The system SHALL list companies ordered by legal name, paginated, optionally filtered by a search term that matches part of the legal or trade name (case-insensitive) or the beginning of the CNPJ (punctuation and letter case ignored).
 
 #### Scenario: Search by name fragment
 - **WHEN** a user searches for "metal"
@@ -59,7 +67,7 @@ The system SHALL list companies ordered by legal name, paginated, optionally fil
 
 #### Scenario: Search by CNPJ
 - **WHEN** a user searches for "11.222.333"
-- **THEN** the list contains the company whose CNPJ starts with those digits
+- **THEN** the list contains the company whose CNPJ starts with those characters
 
 ### Requirement: Company screens
 The web console SHALL provide a companies list (search, pagination, formatted CNPJ, link to details), a registration form and a detail view with editing. Validation and conflict errors SHALL be shown next to the affected fields, and successful saves SHALL be confirmed.

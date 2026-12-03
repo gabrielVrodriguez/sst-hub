@@ -9,7 +9,7 @@ Branch: `feature/company-employee-registry` (from `develop`). Commit at least on
 
 ## 2. Domain model
 
-- [ ] 2.1 Implement `DomainValidationException` (field errors) and the `Cnpj` and `Cpf` value objects (parse with normalization, check digits, repeated-digit rejection, `format`, `masked`); verify with unit tests covering every CNPJ/CPF scenario in the specs plus boundary cases
+- [ ] 2.1 Implement `DomainValidationException` (field errors) and the `Cnpj` (numeric and alphanumeric, ASCII−48 modulo 11) and `Cpf` value objects (parse with normalization and uppercasing, check digits, repeated-character rejection, `format`, `masked`); verify with unit tests covering every CNPJ/CPF scenario in the specs, the official alphanumeric example `12.ABC.345/01DE-35` and boundary cases
 - [ ] 2.2 Implement `Company` (required/length rules, immutable CNPJ, updates) and `Employee` (required/length rules, immutable company and CPF, birth date in the past, minimum age 14 on admission with a supplied reference date); verify with unit tests, including the 14th-birthday boundary and future admission dates
 
 ## 3. Application layer
