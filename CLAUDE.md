@@ -51,7 +51,6 @@ docker/wildfly/          WildFly image and configure.cli (driver module, datasou
 scripts/                 smoke tests (smoke.sh, smoke.ps1)
 openspec/                specs (current behavior) and changes (proposals, designs, tasks)
 docs/adr/                architecture decision records
-docs/setup/              environment and runtime documentation
 docs/design-system/      visual guidelines (frontend source of truth)
 ```
 
@@ -67,7 +66,7 @@ cd frontend && npm run dev | npm test | npm run build      frontend workflow
 openspec validate --strict                                 validate specs and changes
 ```
 
-See `docs/setup/local-environment.md` for configuration details and troubleshooting.
+See the README for troubleshooting.
 On Windows Git Bash, prefix `docker compose exec ... /opt/...` commands with
 `MSYS_NO_PATHCONV=1` so container paths are not rewritten.
 
@@ -97,7 +96,10 @@ On Windows Git Bash, prefix `docker compose exec ... /opt/...` commands with
     `DataTable`, form fields) instead of styling each screen ad hoc.
 -   Prefer compact, information-dense enterprise layouts with clear
     hierarchy; never communicate status through color alone.
--   Desktop-first, responsive for narrow viewports, keyboard operable.
+-   Desktop-first and fully usable on mobile from 375px wide; keyboard
+    operable. Verify every UI change at 375px and 1366px. On mobile, forms
+    use a single column and data tables scroll horizontally or switch to an
+    explicitly designed compact layout.
 -   Do not copy third-party logos, proprietary icons, text,
     illustrations or exact screen compositions.
 
@@ -111,7 +113,7 @@ tests and the frontend screens that expose it.
     `openspec/config.yaml` and the existing specs
     (`openspec list --specs`).
 2.  Propose with `/openspec-propose`; specs describe observable behavior
-    only, and environment setup belongs in tasks and `docs/setup/`.
+    only; environment setup belongs in tasks and the README.
 3.  Do not implement until the project owner approves the proposal,
     specs, design and tasks.
 4.  Implement with `/openspec-apply-change`, one task at a time, running

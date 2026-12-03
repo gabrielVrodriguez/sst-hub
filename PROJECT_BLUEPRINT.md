@@ -202,7 +202,9 @@ Design principles:
 -   **Accessibility:** maintain visible focus states, sufficient color
     contrast, clear form errors and keyboard-operable controls.
 
-The initial frontend is desktop-first. The layout may use a collapsible
+The frontend is desktop-first and fully usable on mobile devices from
+375px wide; every screen is verified at mobile and desktop widths. The
+layout may use a collapsible
 sidebar, compact top navigation, page headers, section panels, form
 controls, data tables, status indicators, alerts and confirmation
 dialogs. Component details and design tokens are maintained in
@@ -804,8 +806,6 @@ sst-hub/
 │   ├── sdd/
 │   │   ├── openspec-workflow.md
 │   │   └── config.yaml.example
-│   ├── setup/
-│   │   └── local-environment.md  # runtime, development loop and troubleshooting
 │   ├── architecture/
 │   └── diagrams/
 ├── openspec/                   # created by `openspec init`
