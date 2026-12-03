@@ -25,8 +25,8 @@ Branch: `feature/company-employee-registry` (from `develop`). Commit at least on
 ## 5. REST API
 
 - [x] 5.1 Implement the API conventions: `ErrorResponse`, `PageResponse`, `RequestValidationException`, explicit request validation with `Validator`, and exception mappers for validation, malformed JSON, not-found, conflict and unexpected errors (logged with a correlation id); verify with unit tests per mapper and status code
-- [ ] 5.2 Implement `CompanyResource` (`POST`, `GET` list with `q`/`page`/`size`, `GET /{id}`, `PUT /{id}`) and `EmployeeResource` (the same, plus a `companyId` filter, a masked CPF in list items and the full CPF in detail) with request and response DTOs; verify with DTO mapping unit tests and, on the running stack, curl calls covering 201, 200, 400 (field errors, malformed JSON, size over 100), 404 and 409
-- [ ] 5.3 Extend `scripts/smoke.sh` and `scripts/smoke.ps1` to register a company and an employee (accepting 201 or 409 so reruns pass) and find them through search; verify both scripts pass twice in a row
+- [x] 5.2 Implement `CompanyResource` (`POST`, `GET` list with `q`/`page`/`size`, `GET /{id}`, `PUT /{id}`) and `EmployeeResource` (the same, plus a `companyId` filter, a masked CPF in list items and the full CPF in detail) with request and response DTOs; verify with DTO mapping unit tests and, on the running stack, curl calls covering 201, 200, 400 (field errors, malformed JSON, size over 100), 404 and 409
+- [x] 5.3 Extend `scripts/smoke.sh` and `scripts/smoke.ps1` to register a company and an employee (accepting 201 or 409 so reruns pass) and find them through search; verify both scripts pass twice in a row
 
 ## 6. Web console
 

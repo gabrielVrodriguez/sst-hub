@@ -72,7 +72,9 @@ M0 delivered the runtime (WildFly 26.1.3 on Java 8 with the `SstHubDS` JTA datas
   | `ConflictException` | 409 `CONFLICT` |
   | any other `Throwable` | 500 `INTERNAL_ERROR`, logged with a correlation id, and no personal data in the message |
 
-- **Pagination.** `page` (≥ 0, default 0) and `size` (1–100, default 20) are validated by the resource; responses use `PageResponse<T>`.
+- **Custom constraints.** `@ValidCnpj` and `@ValidCpf` are Bean Validation constraints for request DTOs that delegate to the domain check-digit rules. A request with several problems (e.g. blank legal name *and* an invalid CNPJ) therefore reports every field at once. DTOs check presence and maximum lengths; minimum lengths and the remaining invariants stay in the domain, so a blank field gets a single message.
+- **Pagination.** `page` (≥ 0, default 0) and `size` (1–100, default 20) are validated by the resource; responses use `PageResponse<T>`. Numeric query parameters (`page`, `size`, `companyId`) are received as strings and parsed by the resource: with typed parameters, JAX-RS answers 404 when conversion fails, which would break the 400 `VALIDATION_ERROR` convention.
+- **Encoding.** Responses declare `application/json;charset=UTF-8`, and the WildFly image runs with `LANG=C.UTF-8`. Java 8 derives its default encoding from the locale, and under the container's POSIX locale JSON-B output was not UTF-8 (found while verifying the API).
 - **Dates.** `LocalDate` uses JSON-B's default ISO format (`yyyy-MM-dd`). Identifiers in responses are formatted, and the employee list item carries `maskedCpf` only.
 - **Logs.** No CPF in logs: services and adapters log identifiers (ids) only.
 
