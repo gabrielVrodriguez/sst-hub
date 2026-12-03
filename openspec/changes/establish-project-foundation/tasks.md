@@ -11,8 +11,8 @@ Branch: `feature/project-foundation` (from `develop`). Commit at least once per 
 
 ## 2. Mock clinic SOAP provider (WSDL-first)
 
-- [ ] 2.1 Write `clinic-result-service.wsdl` with embedded XSD (`urn:ssthub:clinic:v1`; operations `ping` and `getExamResult`; fault `ClinicReferenceNotFound`) and configure `wsimport` in the provider; verify `./mvnw -pl legacy-soap-provider generate-sources` generates the contract classes
-- [ ] 2.2 Implement the synthetic catalog (fit, unfit, pending references) and the `@WebService` endpoint; verify with unit tests covering every scenario of the `clinic-result-service` spec, including the unknown-reference fault
+- [x] 2.1 Write `clinic-result-service.wsdl` with embedded XSD (`urn:ssthub:clinic:v1`; operations `ping` and `getExamResult`; fault `ClinicReferenceNotFound`) and configure `wsimport` in the provider; verify `./mvnw -pl legacy-soap-provider generate-sources` generates the contract classes
+- [x] 2.2 Implement the synthetic catalog (fit, unfit, pending references) and the `@WebService` endpoint; verify with unit tests covering every scenario of the `clinic-result-service` spec, including the unknown-reference fault
 
 ## 3. Backend health check (hexagonal slice)
 
