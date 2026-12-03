@@ -33,7 +33,7 @@ Branch: `feature/company-employee-registry` (from `develop`). Commit at least on
 - [x] 6.1 Add the frontend dependencies (TanStack Query and Table, react-hook-form, zod, @hookform/resolvers, sonner) and the shadcn components; implement `src/lib/documents.ts` (format, mask and validate CNPJ/CPF) and the `src/api/client.ts` error model (`ApiError` with field errors); verify with Vitest tests for documents and error parsing, and with `npm run build`
 - [x] 6.2 Add the navigation entries with section-aware active state, and the shared building blocks (responsive `DataTable` with mobile card rendering, form field components with error display, pagination control, empty and error states); verify with component tests and visually at 375px and 1366px
 - [x] 6.3 Implement the company screens (list with search and pagination, create form, detail with edit, link to its employees) with API field errors mapped onto inputs and toasts on save; verify with Vitest tests (list states, conflict shown under CNPJ) and manually against the running stack at 375px and 1366px
-- [ ] 6.4 Implement the employee screens (list with company filter from the URL, search and pagination, masked CPF; create form with company combobox; detail with edit) with the same error handling; verify with Vitest tests (filter from URL, age rule error shown) and manually at 375px and 1366px
+- [x] 6.4 Implement the employee screens (list with company filter from the URL, search and pagination, masked CPF; create form with company combobox; detail with edit) with the same error handling; verify with Vitest tests (filter from URL, age rule error shown) and manually at 375px and 1366px
 
 ## 7. Integration and documentation
 
