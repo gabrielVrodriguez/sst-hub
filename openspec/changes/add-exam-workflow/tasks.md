@@ -12,7 +12,7 @@ Branch: `feature/exam-workflow` (from `develop`). Commit at least once per task 
 
 ## 3. Application
 
-- [ ] 3.1 Define `ExamRepository` (save with history, findById, existsOpenExam, search with employee/company/status/type filters, history query), `ExamDetails`/`ExamSummary` read models, `ConcurrentModificationException` and `ExamService` (schedule, get, search, transitions with expected version, clinic reference); verify with Mockito tests for unknown employee, open-exam conflict, version mismatch and delegated transitions
+- [x] 3.1 Define `ExamRepository` (save with history, findById, existsOpenExam, search with employee/company/status/type filters, history query), `ExamDetails`/`ExamSummary` read models, `ConcurrentModificationException` and `ExamService` (schedule, get, search, transitions with expected version, clinic reference); verify with Mockito tests for unknown employee, open-exam conflict, version mismatch and delegated transitions
 
 ## 4. Persistence
 
