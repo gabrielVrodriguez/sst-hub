@@ -8,7 +8,7 @@ Branch: `feature/exam-workflow` (from `develop`). Commit at least once per task 
 
 ## 2. Domain
 
-- [ ] 2.1 Implement `ExamType`, `ExamStatus`, `ExamStatusChange`, `InvalidStateTransitionException` and `OccupationalExam` (schedule, markPerformed, reschedule, cancel, assignClinicReference; pending history entries; version); verify with unit tests for every allowed and forbidden transition, date and reason rules, and the history produced
+- [x] 2.1 Implement `ExamType`, `ExamStatus`, `ExamStatusChange`, `InvalidStateTransitionException` and `OccupationalExam` (schedule, markPerformed, reschedule, cancel, assignClinicReference; pending history entries; version); verify with unit tests for every allowed and forbidden transition, date and reason rules, and the history produced
 
 ## 3. Application
 
