@@ -9,7 +9,16 @@ const exam = (overrides: Record<string, unknown> = {}) => ({
   id: 5, version: 2, employeeId: 10, employeeName: 'Ana Souza', companyId: 1, companyLegalName: 'Alfa Ltda',
   examType: 'PERIODIC', scheduledDate: '2026-12-10', status: 'SCHEDULED',
   history: [{ toStatus: 'SCHEDULED', changedAt: '2026-12-03T13:00:00Z', note: 'Agendado para 10/12/2026.' }],
+  clinicRequests: [],
   ...overrides,
+})
+
+const awaiting = (overrides: Record<string, unknown> = {}) => exam({ status: 'RESULT_PENDING', version: 3, clinicReference: 'SIM-0001-FIT', ...overrides })
+
+const completed = exam({
+  status: 'COMPLETED', version: 4, clinicReference: 'SIM-0001-FIT',
+  result: { conclusion: 'FIT', resultAt: '2026-12-03T14:00:00Z', professionalId: 'PRF-SIM-0001', externalReference: 'SIM-0001-FIT' },
+  clinicRequests: [{ requestedAt: '2026-12-03T14:05:00Z', outcome: 'COMPLETED', durationMs: 41, summary: 'Resultado recebido e registrado: Apto.' }],
 })
 
 describe('ExamDetailPage', () => {
@@ -32,13 +41,84 @@ describe('ExamDetailPage', () => {
     expect(screen.getByText('Agendado para 10/12/2026.')).toBeInTheDocument()
   })
 
-  it('offers only cancellation while awaiting the result, and no reference editor', async () => {
-    fetchMock.mockResolvedValue(jsonResponse(200, exam({ status: 'RESULT_PENDING' })))
+  it('while awaiting the result, offers cancellation, the reference editor and the result request', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(200, awaiting()))
     open()
 
     expect(await screen.findByRole('button', { name: /Cancelar/ })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Registrar realização/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Reagendar/ })).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Protocolo da clínica')).toHaveValue('SIM-0001-FIT')
+    expect(screen.getByRole('button', { name: 'Buscar resultado na clínica' })).toBeEnabled()
+    expect(screen.getByText('Nenhuma consulta realizada.')).toBeInTheDocument()
+  })
+
+  it('disables the result request without a clinic reference and explains why', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(200, awaiting({ clinicReference: undefined })))
+    open()
+
+    const button = await screen.findByRole('button', { name: 'Buscar resultado na clínica' })
+    expect(button).toBeDisabled()
+    expect(button).toHaveAccessibleDescription('Informe o protocolo da clínica para buscar o resultado.')
+  })
+
+  it('requests the result with the loaded version and shows the completed exam', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(200, awaiting()))
+      .mockResolvedValueOnce(jsonResponse(200, { outcome: 'COMPLETED', exam: completed }))
+    open()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Buscar resultado na clínica' }))
+
+    expect(await screen.findByText('Resultado recebido: Apto. Exame concluído.')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenLastCalledWith('/sst-hub-backend/api/exams/5/request-result',
+      expect.objectContaining({ method: 'POST', body: '{"version":3}' }))
+    expect(screen.getByText('PRF-SIM-0001')).toBeInTheDocument()
+    expect(screen.getByText('Resultado recebido e registrado: Apto.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Buscar resultado na clínica' })).not.toBeInTheDocument()
+  })
+
+  it('informs when the clinic has not released the result yet', async () => {
+    const pendingRequest = { requestedAt: '2026-12-03T14:05:00Z', outcome: 'PENDING', durationMs: 12, summary: 'Resultado ainda não liberado pela clínica.' }
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(200, awaiting()))
+      .mockResolvedValueOnce(jsonResponse(200, { outcome: 'PENDING', exam: awaiting({ clinicRequests: [pendingRequest] }) }))
+    open()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Buscar resultado na clínica' }))
+
+    expect(await screen.findByText('A clínica ainda não liberou o resultado. Tente novamente mais tarde.')).toBeInTheDocument()
+    expect(screen.getByText('Resultado pendente')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Buscar resultado na clínica' })).toBeEnabled()
+  })
+
+  it.each([
+    [422, 'CLINIC_REFERENCE_NOT_FOUND', 'A clínica não encontrou este protocolo. Confira o protocolo do exame.', 'NOT_FOUND', 'Protocolo não encontrado'],
+    [503, 'CLINIC_UNAVAILABLE', 'A clínica não respondeu. Tente novamente em alguns instantes.', 'UNAVAILABLE', 'Clínica indisponível'],
+    [502, 'CLINIC_INVALID_RESPONSE', 'A clínica retornou uma resposta inválida. O exame não foi alterado.', 'INVALID_RESPONSE', 'Resposta inválida'],
+  ])('on HTTP %i %s, shows the message and reloads the exam with the logged attempt', async (status, code, message, outcome, label) => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(200, awaiting()))
+      .mockResolvedValueOnce(jsonResponse(status, { code, message, fieldErrors: [] }))
+      .mockResolvedValueOnce(jsonResponse(200, awaiting({ clinicRequests: [{ requestedAt: '2026-12-03T14:05:00Z', outcome, durationMs: 2009 }] })))
+    open()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Buscar resultado na clínica' }))
+
+    expect(await screen.findByText(message)).toBeInTheDocument()
+    expect(await screen.findByText(label)).toBeInTheDocument()
+    expect(screen.getByText(/2,0 s/)).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenLastCalledWith('/sst-hub-backend/api/exams/5', expect.anything())
+  })
+
+  it('shows the recorded result of a completed exam and offers no action', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(200, completed))
+    open()
+
+    expect(await screen.findByText('Apto')).toBeInTheDocument()
+    expect(screen.getByText('PRF-SIM-0001')).toBeInTheDocument()
+    expect(screen.getByText('Resultado recebido')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Cancelar|Buscar resultado/ })).not.toBeInTheDocument()
     expect(screen.queryByLabelText('Protocolo da clínica')).not.toBeInTheDocument()
   })
 

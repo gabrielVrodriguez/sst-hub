@@ -18,8 +18,10 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { Detail } from '@/features/companies/CompanyDetailPage'
 import { formatDate, todayIso } from '@/lib/dates'
-import { EXAM_STATUS_LABELS, EXAM_TITLES, EXAM_TYPE_LABELS } from './labels'
+import { CONCLUSION_LABELS, EXAM_STATUS_LABELS, EXAM_TITLES, EXAM_TYPE_LABELS } from './labels'
+import { ClinicRequests } from './ClinicRequests'
 import { ExamHistory } from './ExamHistory'
+import { ExamResultPanel } from './ExamResultPanel'
 
 type DialogKind = 'performed' | 'reschedule' | 'cancel' | undefined
 
@@ -30,6 +32,7 @@ export function ExamDetailPage() {
   const [dialog, setDialog] = useState<DialogKind>()
   const [newDate, setNewDate] = useState('')
   const [reason, setReason] = useState('')
+  const [requesting, setRequesting] = useState(false)
 
   /** Runs an exam action; on a concurrent modification the exam is reloaded before the error is shown. */
   const run = async (action: (exam: Exam) => Promise<Exam>, success: string) => {
@@ -47,6 +50,30 @@ export function ExamDetailPage() {
     }
   }
 
+  /**
+   * Asks the clinic for the result. Every outcome becomes a toast; after a failure the exam is
+   * reloaded so the logged attempt (and any concurrent change) shows up.
+   */
+  const requestResult = async () => {
+    const current = query.data as Exam
+    setRequesting(true)
+    try {
+      const answer = await examsApi.requestResult(current.id, current.version)
+      queryClient.setQueryData(['exam', id], answer.exam)
+      await queryClient.invalidateQueries({ queryKey: ['exams'] })
+      if (answer.outcome === 'COMPLETED' && answer.exam.result) {
+        toast.success(`Resultado recebido: ${CONCLUSION_LABELS[answer.exam.result.conclusion]}. Exame concluído.`)
+      } else {
+        toast.info('A clínica ainda não liberou o resultado. Tente novamente mais tarde.')
+      }
+    } catch (error) {
+      toast.error(error instanceof ApiError ? error.messageFor('clinicReference') ?? error.message : 'Não foi possível consultar a clínica.')
+      await query.refetch()
+    } finally {
+      setRequesting(false)
+    }
+  }
+
   const exam = query.data
   const title = exam ? EXAM_TITLES[exam.examType] : 'Exame'
 
@@ -61,21 +88,35 @@ export function ExamDetailPage() {
       {query.isPending && <Skeleton className="h-48 w-full" />}
       {query.isError && <ErrorState title="Não foi possível carregar o exame" message={query.error.message} onRetry={() => void query.refetch()} />}
       {exam && (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          <SectionPanel title="Dados do exame" actions={<ExamStatusBadge status={exam.status} />}>
-            <dl className="grid gap-4 text-sm sm:grid-cols-2">
-              <Detail label="Funcionário" value={<Link to={`/funcionarios/${exam.employeeId}`} className="text-primary hover:underline">{exam.employeeName}</Link>} />
-              <Detail label="Empresa" value={<Link to={`/empresas/${exam.companyId}`} className="text-primary hover:underline">{exam.companyLegalName}</Link>} />
-              <Detail label="Tipo" value={EXAM_TYPE_LABELS[exam.examType]} />
-              <Detail label="Data do exame" value={formatDate(exam.scheduledDate)} />
-              <Detail label="Status" value={EXAM_STATUS_LABELS[exam.status]} />
-              {exam.cancellationReason && <Detail label="Motivo do cancelamento" value={exam.cancellationReason} />}
-            </dl>
-            <ClinicReference exam={exam} onSave={(reference) => run((current) => examsApi.assignClinicReference(current.id, current.version, reference), 'Protocolo atualizado.')} />
-          </SectionPanel>
-          <SectionPanel title="Histórico" description="Mudanças de status em ordem cronológica.">
-            <ExamHistory history={exam.history} />
-          </SectionPanel>
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <div className="space-y-4">
+            <SectionPanel title="Dados do exame" actions={<ExamStatusBadge status={exam.status} />}>
+              <dl className="grid gap-4 text-sm sm:grid-cols-2">
+                <Detail label="Funcionário" value={<Link to={`/funcionarios/${exam.employeeId}`} className="text-primary hover:underline">{exam.employeeName}</Link>} />
+                <Detail label="Empresa" value={<Link to={`/empresas/${exam.companyId}`} className="text-primary hover:underline">{exam.companyLegalName}</Link>} />
+                <Detail label="Tipo" value={EXAM_TYPE_LABELS[exam.examType]} />
+                <Detail label="Data do exame" value={formatDate(exam.scheduledDate)} />
+                <Detail label="Status" value={EXAM_STATUS_LABELS[exam.status]} />
+                {exam.cancellationReason && <Detail label="Motivo do cancelamento" value={exam.cancellationReason} />}
+              </dl>
+              <ClinicReference exam={exam} onSave={(reference) => run((current) => examsApi.assignClinicReference(current.id, current.version, reference), 'Protocolo atualizado.')} />
+            </SectionPanel>
+            {(exam.status === 'RESULT_PENDING' || exam.result) && (
+              <SectionPanel title="Resultado">
+                <ExamResultPanel exam={exam} requesting={requesting} onRequest={() => void requestResult()} />
+              </SectionPanel>
+            )}
+          </div>
+          <div className="space-y-4">
+            <SectionPanel title="Histórico" description="Mudanças de status em ordem cronológica.">
+              <ExamHistory history={exam.history} />
+            </SectionPanel>
+            {(exam.status === 'RESULT_PENDING' || exam.clinicRequests.length > 0) && (
+              <SectionPanel title="Consultas à clínica" description="Últimas consultas, da mais recente para a mais antiga.">
+                <ClinicRequests requests={exam.clinicRequests} />
+              </SectionPanel>
+            )}
+          </div>
         </div>
       )}
       <ActionDialog open={dialog === 'performed'} onOpenChange={(open) => !open && setDialog(undefined)}
@@ -123,11 +164,11 @@ function ExamActions({ exam, onOpen }: { exam: Exam; onOpen: (kind: DialogKind) 
   )
 }
 
-/** The clinic's protocol number: editable while the exam is scheduled. */
+/** The clinic's protocol number: editable while the exam is open (scheduled or awaiting its result). */
 function ClinicReference({ exam, onSave }: { exam: Exam; onSave: (reference: string) => Promise<void> }) {
   const [value, setValue] = useState(exam.clinicReference ?? '')
   const [error, setError] = useState<string>()
-  const editable = exam.status === 'SCHEDULED'
+  const editable = exam.status === 'SCHEDULED' || exam.status === 'RESULT_PENDING'
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()

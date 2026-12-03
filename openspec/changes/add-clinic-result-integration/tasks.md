@@ -30,7 +30,7 @@ Branch: `feature/clinic-result-integration` (from `feature/exam-workflow`, which
 
 ## 7. Web console
 
-- [ ] 7.1 Add the request-result action, `ConclusionBadge`, the result panel and the clinic request log to the exam detail; verify with Vitest tests (each outcome message, completed exam shows the result) and through the console at 1366px and 375px
+- [x] 7.1 Add the request-result action, `ConclusionBadge`, the result panel and the clinic request log to the exam detail; verify with Vitest tests (each outcome message, completed exam shows the result) and through the console at 1366px and 375px
 
 ## 8. Integration and documentation
 

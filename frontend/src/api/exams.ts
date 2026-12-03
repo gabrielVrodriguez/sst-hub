@@ -1,4 +1,4 @@
-import type { ExamStatus, ExamType } from '@/features/exams/labels'
+import type { ClinicRequestOutcome, ExamStatus, ExamType, ProfessionalConclusion } from '@/features/exams/labels'
 import { apiRequest, queryString, type PageResponse } from './client'
 
 export interface ExamListItem {
@@ -21,11 +21,38 @@ export interface ExamHistoryEntry {
   note?: string
 }
 
+/** The clinic's result as received; present only for completed exams. */
+export interface ExamResult {
+  conclusion: ProfessionalConclusion
+  /** ISO-8601 UTC instant */
+  resultAt: string
+  professionalId: string
+  externalReference: string
+}
+
+/** One request to the clinic, kept even when it failed. */
+export interface ClinicRequest {
+  /** ISO-8601 UTC instant */
+  requestedAt: string
+  outcome: ClinicRequestOutcome
+  durationMs: number
+  summary?: string
+}
+
 export interface Exam extends ExamListItem {
   /** Optimistic-locking version; every action must send the version that was loaded. */
   version: number
   cancellationReason?: string
+  result?: ExamResult
   history: ExamHistoryEntry[]
+  /** Most recent first (up to 10). */
+  clinicRequests: ClinicRequest[]
+}
+
+/** Answer of a result request: COMPLETED (the exam was completed) or PENDING (not released yet). */
+export interface ResultRequestAnswer {
+  outcome: 'COMPLETED' | 'PENDING'
+  exam: Exam
 }
 
 export interface ScheduleExamInput {
@@ -56,4 +83,7 @@ export const examsApi = {
     apiRequest<Exam>(`/exams/${id}/cancel`, { method: 'POST', body: { version, reason } }),
   assignClinicReference: (id: number, version: number, clinicReference: string) =>
     apiRequest<Exam>(`/exams/${id}/clinic-reference`, { method: 'PUT', body: { version, clinicReference } }),
+  /** Integration failures arrive as ApiError: 422 CLINIC_REFERENCE_NOT_FOUND, 503 CLINIC_UNAVAILABLE, 502 CLINIC_INVALID_RESPONSE. */
+  requestResult: (id: number, version: number) =>
+    apiRequest<ResultRequestAnswer>(`/exams/${id}/request-result`, { method: 'POST', body: { version } }),
 }
