@@ -38,10 +38,10 @@ Branch: `feature/project-foundation` (from `develop`). Commit at least once per 
 
 ## 6. Documentation and end-to-end verification
 
-- [ ] 6.1 Write `docs/setup/local-environment.md` explaining each step (prerequisites, JDK 8 for local builds, Maven Wrapper, Dockerfile stages, `configure.cli` line by line, driver module vs deployment, datasource/JNDI, development mode, remote debug, port troubleshooting); verify by following it from a clean clone
-- [ ] 6.2 Update the README with an overview, the one-command quick start, development mode and links to `docs/setup/` and the ADRs; verify the quick start as written
-- [ ] 6.3 Remove `docs/bootstrap/initial-foundation/` and update its references in the README, Blueprint (§13, §14), ADR-006 and `docs/sdd/openspec-workflow.md`; verify `grep -r "bootstrap/initial-foundation"` returns nothing outside history and archived changes
-- [ ] 6.4 End-to-end verification from a clean state (`docker compose down -v`, fresh clone): `docker compose up --build` brings the status page to all `UP`; `./mvnw clean verify`, `npm test`, both smoke scripts and `openspec validate --strict` succeed
+- [x] 6.1 Write `docs/setup/local-environment.md` explaining each step (prerequisites, JDK 8 for local builds, Maven Wrapper, Dockerfile stages, `configure.cli` line by line, driver module vs deployment, datasource/JNDI, development mode, remote debug, port troubleshooting); verify by following it from a clean clone
+- [x] 6.2 Update the README with an overview, the one-command quick start, development mode and links to `docs/setup/` and the ADRs; verify the quick start as written
+- [x] 6.3 Remove `docs/bootstrap/initial-foundation/` and update its references in the README, Blueprint (§13, §14), ADR-006 and `docs/sdd/openspec-workflow.md`; verify `grep -r "bootstrap/initial-foundation"` returns nothing outside history and archived changes
+- [x] 6.4 End-to-end verification from a clean state (`docker compose down -v`, fresh clone): `docker compose up --build` brings the status page to all `UP`; `./mvnw clean verify`, `npm test`, both smoke scripts and `openspec validate --strict` succeed
 
 ## Workflow follow-up
 
