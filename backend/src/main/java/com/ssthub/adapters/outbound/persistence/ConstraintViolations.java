@@ -2,14 +2,17 @@ package com.ssthub.adapters.outbound.persistence;
 
 import com.ssthub.application.common.ConflictException;
 
-import javax.persistence.EntityManager;
 import javax.persistence.PersistenceException;
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Flushes pending changes and translates unique-constraint violations into {@link ConflictException}.
+ * Translates unique-constraint violations into {@link ConflictException}.
+ *
+ * <p>Repositories must wrap the whole write ({@code persist}/changes plus {@code flush}): with
+ * {@code GenerationType.IDENTITY} Hibernate executes the INSERT inside {@code persist()} to obtain
+ * the generated id, so a violation can surface there and not only at flush time.
  *
  * <p>The database constraint is the real uniqueness guarantee (it also covers concurrent requests
  * that both passed the service pre-check). Constraints are matched by their migration-defined
@@ -29,14 +32,6 @@ final class ConstraintViolations {
     }
 
     private ConstraintViolations() {
-    }
-
-    static void flush(EntityManager entityManager) {
-        try {
-            entityManager.flush();
-        } catch (PersistenceException e) {
-            throw translate(e);
-        }
     }
 
     static RuntimeException translate(PersistenceException error) {

@@ -9,6 +9,7 @@ import com.ssthub.domain.document.Cnpj;
 import javax.enterprise.context.ApplicationScoped;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.PersistenceException;
 import javax.persistence.TypedQuery;
 import java.util.ArrayList;
 import java.util.List;
@@ -34,21 +35,29 @@ public class JpaCompanyRepository implements CompanyRepository {
 
     @Override
     public Company save(Company company) {
-        CompanyEntity entity;
+        try {
+            CompanyEntity entity = write(company);
+            entityManager.flush();
+            return toDomain(entity);
+        } catch (PersistenceException e) {
+            throw ConstraintViolations.translate(e);
+        }
+    }
+
+    private CompanyEntity write(Company company) {
         if (company.getId() == null) {
-            entity = new CompanyEntity();
+            CompanyEntity entity = new CompanyEntity();
             entity.setCnpj(company.getCnpj().getValue());
             copy(company, entity);
             entityManager.persist(entity);
-        } else {
-            entity = entityManager.find(CompanyEntity.class, company.getId());
-            if (entity == null) {
-                throw new IllegalStateException("Company " + company.getId() + " no longer exists");
-            }
-            copy(company, entity);
+            return entity;
         }
-        ConstraintViolations.flush(entityManager);
-        return toDomain(entity);
+        CompanyEntity entity = entityManager.find(CompanyEntity.class, company.getId());
+        if (entity == null) {
+            throw new IllegalStateException("Company " + company.getId() + " no longer exists");
+        }
+        copy(company, entity);
+        return entity;
     }
 
     @Override

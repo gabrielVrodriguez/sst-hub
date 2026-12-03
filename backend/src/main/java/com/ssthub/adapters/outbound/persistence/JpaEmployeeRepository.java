@@ -12,6 +12,7 @@ import com.ssthub.domain.employee.EmployeeDetails;
 import javax.enterprise.context.ApplicationScoped;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
+import javax.persistence.PersistenceException;
 import javax.persistence.TypedQuery;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -40,22 +41,30 @@ public class JpaEmployeeRepository implements EmployeeRepository {
 
     @Override
     public Employee save(Employee employee) {
-        EmployeeEntity entity;
+        try {
+            EmployeeEntity entity = write(employee);
+            entityManager.flush();
+            return toDomain(entity, employee.getCompanyId());
+        } catch (PersistenceException e) {
+            throw ConstraintViolations.translate(e);
+        }
+    }
+
+    private EmployeeEntity write(Employee employee) {
         if (employee.getId() == null) {
-            entity = new EmployeeEntity();
+            EmployeeEntity entity = new EmployeeEntity();
             entity.setCompany(entityManager.getReference(CompanyEntity.class, employee.getCompanyId()));
             entity.setCpf(employee.getCpf().getValue());
             copy(employee, entity);
             entityManager.persist(entity);
-        } else {
-            entity = entityManager.find(EmployeeEntity.class, employee.getId());
-            if (entity == null) {
-                throw new IllegalStateException("Employee " + employee.getId() + " no longer exists");
-            }
-            copy(employee, entity);
+            return entity;
         }
-        ConstraintViolations.flush(entityManager);
-        return toDomain(entity, employee.getCompanyId());
+        EmployeeEntity entity = entityManager.find(EmployeeEntity.class, employee.getId());
+        if (entity == null) {
+            throw new IllegalStateException("Employee " + employee.getId() + " no longer exists");
+        }
+        copy(employee, entity);
+        return entity;
     }
 
     @Override
