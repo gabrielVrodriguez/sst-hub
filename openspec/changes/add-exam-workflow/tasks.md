@@ -17,7 +17,7 @@ Branch: `feature/exam-workflow` (from `develop`). Commit at least once per task 
 ## 4. Persistence
 
 - [x] 4.1 Implement `ExamEntity` (`@Version`), `ExamStatusHistoryEntity` and `JpaExamRepository` (history append, JOIN projection search, constraint and optimistic-lock translation); verify the WAR deploys with schema validation
-- [ ] 4.2 Add `ExamRepositoryIT` (save and find with history order, open-exam constraint including reuse after cancellation and other types, clinic reference uniqueness, `@Version` conflict between two entity managers, search filters); verify `./mvnw verify` passes
+- [x] 4.2 Add `ExamRepositoryIT` (save and find with history order, open-exam constraint including reuse after cancellation and other types, clinic reference uniqueness, `@Version` conflict between two entity managers, search filters); verify `./mvnw verify` passes
 
 ## 5. REST API
 
