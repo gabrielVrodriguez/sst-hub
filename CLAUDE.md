@@ -98,7 +98,13 @@ On Windows Git Bash, prefix `docker compose exec ... /opt/...` commands with
 5.  Keep SOAP request/response classes at the SOAP adapter boundary.
 6.  Map persistence models at the persistence boundary.
 7.  Use transactions for business operations that must be atomic. ASO
-    issuance and Outbox event creation must be atomic (ADR-003).
+    issuance and Outbox event creation must be atomic (ADR-003): the
+    service saves the aggregate and appends the event through the
+    `Outbox` port in the same JTA transaction; never publish to an
+    external system inside or right after a business transaction.
+    Integration events get their id once, when created, and their
+    payload carries identifiers and codes only (no names or documents).
+    An issued ASO is an immutable snapshot of what it attests.
 8.  The schema is owned by Flyway migrations (ADR-008): never rely on
     `hbm2ddl` to create or update tables; name constraints explicitly.
 9.  Validate request shape at the REST boundary (Bean Validation, explicit
