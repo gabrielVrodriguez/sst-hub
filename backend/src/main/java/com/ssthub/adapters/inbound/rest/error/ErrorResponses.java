@@ -15,6 +15,11 @@ final class ErrorResponses {
     }
 
     static Response of(Response.Status status, ErrorResponse body) {
+        return of(status.getStatusCode(), body);
+    }
+
+    /** For statuses without a JAX-RS 2.1 constant (e.g. 422). */
+    static Response of(int status, ErrorResponse body) {
         return Response.status(status).type(RestApplication.JSON_UTF8).entity(body).build();
     }
 
