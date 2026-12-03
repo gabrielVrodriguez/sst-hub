@@ -21,7 +21,7 @@ Branch: `feature/clinic-result-integration` (from `feature/exam-workflow`, which
 
 ## 5. Persistence
 
-- [ ] 5.1 Persist the result with the exam, implement the clinic request log adapter and extend the exam detail read model; verify with `*IT` tests (result round trip, one result per exam, log order) and schema validation on deployment
+- [x] 5.1 Persist the result with the exam, implement the clinic request log adapter and extend the exam detail read model; verify with `*IT` tests (result round trip, one result per exam, log order) and schema validation on deployment
 
 ## 6. REST API
 

@@ -6,6 +6,7 @@ import com.ssthub.application.common.PageResult;
 import com.ssthub.application.exam.ExamRepository;
 import com.ssthub.application.exam.ExamSearchCriteria;
 import com.ssthub.application.exam.ExamSummary;
+import com.ssthub.domain.exam.ExamResult;
 import com.ssthub.domain.exam.ExamStatus;
 import com.ssthub.domain.exam.ExamStatusChange;
 import com.ssthub.domain.exam.ExamType;
@@ -17,6 +18,7 @@ import javax.persistence.OptimisticLockException;
 import javax.persistence.PersistenceContext;
 import javax.persistence.PersistenceException;
 import javax.persistence.TypedQuery;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -47,9 +49,18 @@ public class JpaExamRepository implements ExamRepository {
     public OccupationalExam save(OccupationalExam exam) {
         try {
             ExamEntity entity = write(exam);
+            Instant completedAt = null;
             for (ExamStatusChange change : exam.getPendingStatusChanges()) {
                 entityManager.persist(new ExamStatusHistoryEntity(entity, change.getFrom(), change.getTo(),
                         change.getChangedAt(), change.getNote()));
+                if (change.getTo() == ExamStatus.COMPLETED) {
+                    completedAt = change.getChangedAt();
+                }
+            }
+            ExamResult result = exam.getResult();
+            if (result != null && completedAt != null) {
+                entityManager.persist(new ExamResultEntity(entity.getId(), result.getExternalReference(), result.getConclusion(),
+                        result.getResultAt(), result.getProfessionalId(), completedAt));
             }
             entityManager.flush();
             return toDomain(entity);
@@ -87,7 +98,7 @@ public class JpaExamRepository implements ExamRepository {
 
     @Override
     public Optional<OccupationalExam> findById(Long id) {
-        return Optional.ofNullable(entityManager.find(ExamEntity.class, id)).map(JpaExamRepository::toDomain);
+        return Optional.ofNullable(entityManager.find(ExamEntity.class, id)).map(this::toDomain);
     }
 
     @Override
@@ -165,9 +176,16 @@ public class JpaExamRepository implements ExamRepository {
         return history;
     }
 
-    private static OccupationalExam toDomain(ExamEntity entity) {
+    private OccupationalExam toDomain(ExamEntity entity) {
+        ExamResult result = null;
+        if (entity.getStatus() == ExamStatus.COMPLETED) {
+            ExamResultEntity row = entityManager.find(ExamResultEntity.class, entity.getId());
+            if (row != null) {
+                result = new ExamResult(row.getExternalReference(), row.getConclusion(), row.getResultAt(), row.getProfessionalId());
+            }
+        }
         return OccupationalExam.restore(entity.getId(), entity.getEmployee().getId(), entity.getExamType(),
                 entity.getScheduledDate(), entity.getStatus(), entity.getClinicReference(),
-                entity.getCancellationReason(), entity.getVersion());
+                entity.getCancellationReason(), entity.getVersion(), result);
     }
 }
