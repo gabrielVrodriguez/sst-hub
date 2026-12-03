@@ -27,6 +27,23 @@ services:
       retries: 30
       start_period: 20s
 
+  db-migrate:
+    # Applies the versioned SQL migrations (backend/src/main/resources/db/migration) and exits.
+    # Runs before WildFly so the persistence unit validates against an up-to-date schema (ADR-008).
+    image: flyway/flyway:13.13.0
+    command: migrate
+    environment:
+      FLYWAY_URL: jdbc:mysql://mysql:3306/${SST_DB_NAME:-sst_hub}?allowPublicKeyRetrieval=true&useSSL=false
+      FLYWAY_USER: ${SST_DB_USER:-ssthub}
+      FLYWAY_PASSWORD: ${SST_DB_PASSWORD:-ssthub-local}
+      FLYWAY_LOCATIONS: filesystem:/flyway/sql
+      FLYWAY_CONNECT_RETRIES: "10"
+    volumes:
+      - ./backend/src/main/resources/db/migration:/flyway/sql:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+
   wildfly:
     build:
       context: .
@@ -43,6 +60,8 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
+      db-migrate:
+        condition: service_completed_successfully
     healthcheck:
       # Healthy only when the backend reports every dependency UP (HTTP 200).
       test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:8080/sst-hub-backend/api/health"]

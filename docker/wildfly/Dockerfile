@@ -29,8 +29,11 @@ ARG WILDFLY_VERSION=26.1.3.Final
 # SHA-256 of the official release tarball (its published SHA-1 is b9f52ba41df890e09bb141d72947d2510caf758c).
 ARG WILDFLY_SHA256=aadd317c62616f6b5735ae92151d06c1f03c46eba448958d982c61f02528ae59
 
+# C.UTF-8 makes UTF-8 the JVM default encoding (Java 8 derives it from the locale).
 ENV JBOSS_HOME=/opt/jboss/wildfly \
-    LAUNCH_JBOSS_IN_BACKGROUND=true
+    LAUNCH_JBOSS_IN_BACKGROUND=true \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends curl \
