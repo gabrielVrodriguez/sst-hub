@@ -1,0 +1,111 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+@theme inline {
+    --font-heading: var(--font-sans);
+    --font-sans: 'Geist Variable', sans-serif;
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-success: var(--success);
+    --color-success-foreground: var(--success-foreground);
+    --color-warning: var(--warning);
+    --color-warning-foreground: var(--warning-foreground);
+    --color-primary-hover: var(--primary-hover);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/*
+ * SST Hub theme. Values come from docs/design-system/visual-guidelines.md (provisional tokens)
+ * and are mapped onto the shadcn/ui variables so every component inherits the identity.
+ *   color-primary #147A59 · primary-hover #0F6248 · page #F4F7F5 · surface #FFFFFF
+ *   text #202A25 · muted #68756E · border #DCE4DE
+ *   success #21865A · warning #B7791F · danger #C43D3D
+ */
+:root {
+    --background: #f4f7f5;
+    --foreground: #202a25;
+    --card: #ffffff;
+    --card-foreground: #202a25;
+    --popover: #ffffff;
+    --popover-foreground: #202a25;
+    --primary: #147a59;
+    --primary-hover: #0f6248;
+    --primary-foreground: #ffffff;
+    --secondary: #eaf1ed;
+    --secondary-foreground: #202a25;
+    --muted: #eef2ef;
+    --muted-foreground: #68756e;
+    --accent: #e3f0e9;
+    --accent-foreground: #0f6248;
+    --destructive: #c43d3d;
+    --success: #21865a;
+    --success-foreground: #ffffff;
+    --warning: #b7791f;
+    --warning-foreground: #ffffff;
+    --border: #dce4de;
+    --input: #dce4de;
+    --ring: #147a59;
+    --chart-1: #147a59;
+    --chart-2: #21865a;
+    --chart-3: #b7791f;
+    --chart-4: #68756e;
+    --chart-5: #c43d3d;
+    --radius: 0.375rem;
+    --sidebar: #ffffff;
+    --sidebar-foreground: #202a25;
+    --sidebar-primary: #147a59;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #e3f0e9;
+    --sidebar-accent-foreground: #0f6248;
+    --sidebar-border: #dce4de;
+    --sidebar-ring: #147a59;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    }
+  html {
+    @apply font-sans;
+    }
+}
