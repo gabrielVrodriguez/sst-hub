@@ -1,0 +1,104 @@
+import { useQuery } from '@tanstack/react-query'
+import { ClipboardList } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { Link, useParams } from 'react-router-dom'
+
+import { asosApi, type Aso, type AsoEvent } from '@/api/asos'
+import { ErrorState } from '@/components/feedback/ErrorState'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { SectionPanel } from '@/components/layout/SectionPanel'
+import { ConclusionBadge } from '@/components/status/ConclusionBadge'
+import { EventStatusBadge } from '@/components/status/EventStatusBadge'
+import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Detail } from '@/features/companies/CompanyDetailPage'
+import { EXAM_TYPE_LABELS } from '@/features/exams/labels'
+import { EVENT_TYPE_LABELS } from '@/features/outbox/labels'
+import { formatDate } from '@/lib/dates'
+
+const dateTime = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+const formatInstant = (iso: string) => dateTime.format(new Date(iso))
+
+export function AsoDetailPage() {
+  const id = Number(useParams().id)
+  const query = useQuery({ queryKey: ['aso', id], queryFn: ({ signal }) => asosApi.get(id, signal) })
+  const aso = query.data
+  const title = `ASO nº ${id}`
+
+  return (
+    <>
+      <PageHeader
+        title={title}
+        description={aso ? `Atestado de Saúde Ocupacional · ${aso.employeeName}` : 'Atestado de Saúde Ocupacional'}
+        breadcrumbs={[{ label: 'Início', to: '/' }, { label: 'ASOs', to: '/asos' }, { label: title }]}
+        actions={aso && (
+          <Button asChild size="sm" variant="outline">
+            <Link to={`/exames/${aso.examId}`}><ClipboardList aria-hidden="true" />Ver exame</Link>
+          </Button>
+        )}
+      />
+      {query.isPending && <Skeleton className="h-64 w-full" />}
+      {query.isError && <ErrorState title="Não foi possível carregar o ASO" message={query.error.message} onRetry={() => void query.refetch()} />}
+      {aso && (
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+          <AsoDocument aso={aso} />
+          <SectionPanel title="Integração" description="Evento enviado aos sistemas integrados a partir do Outbox.">
+            {aso.event ? <EventDetails event={aso.event} /> : <p className="text-sm text-muted-foreground">Sem evento de integração.</p>}
+          </SectionPanel>
+        </div>
+      )}
+    </>
+  )
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section aria-label={title} className="space-y-3 border-t pt-4 first:border-t-0 first:pt-0">
+      <h2 className="text-sm font-semibold">{title}</h2>
+      <dl className="grid gap-4 text-sm sm:grid-cols-2">{children}</dl>
+    </section>
+  )
+}
+
+/** The certificate itself: what it attests, as of its issuance. */
+function AsoDocument({ aso }: { aso: Aso }) {
+  return (
+    <SectionPanel title="Atestado de Saúde Ocupacional" description={`Emitido em ${formatInstant(aso.issuedAt)}. Dados registrados na emissão.`}>
+      <div className="space-y-4">
+        <Section title="Empregador">
+          <Detail label="Razão social" value={<Link to={`/empresas/${aso.companyId}`} className="text-primary hover:underline">{aso.companyLegalName}</Link>} />
+          <Detail label="CNPJ" value={<span className="tabular-nums">{aso.companyCnpj}</span>} />
+        </Section>
+        <Section title="Trabalhador">
+          <Detail label="Nome" value={<Link to={`/funcionarios/${aso.employeeId}`} className="text-primary hover:underline">{aso.employeeName}</Link>} />
+          <Detail label="Cargo" value={aso.jobTitle} />
+          <Detail label="Setor" value={aso.department} />
+        </Section>
+        <Section title="Exame">
+          <Detail label="Tipo" value={EXAM_TYPE_LABELS[aso.examType]} />
+          <Detail label="Data do exame" value={formatDate(aso.examDate)} />
+          <Detail label="Protocolo da clínica" value={aso.clinicReference} />
+          <Detail label="Data do resultado" value={formatInstant(aso.resultAt)} />
+        </Section>
+        <Section title="Conclusão">
+          <Detail label="Parecer" value={<ConclusionBadge conclusion={aso.conclusion} />} />
+          <Detail label="Profissional responsável" value={aso.professionalId} />
+        </Section>
+      </div>
+    </SectionPanel>
+  )
+}
+
+function EventDetails({ event }: { event: AsoEvent }) {
+  return (
+    <dl className="grid gap-4 text-sm">
+      <Detail label="Status" value={<EventStatusBadge status={event.status} />} />
+      <Detail label="Evento" value={EVENT_TYPE_LABELS[event.eventType] ?? event.eventType} />
+      <Detail label="Identificador" value={<code className="font-mono text-xs break-all">{event.eventId}</code>} />
+      <Detail label="Tentativas" value={<span className="tabular-nums">{event.attempts}</span>} />
+      <Detail label="Registrado em" value={formatInstant(event.createdAt)} />
+      {event.processedAt && <Detail label="Processado em" value={formatInstant(event.processedAt)} />}
+      {event.lastError && <Detail label="Último erro" value={event.lastError} />}
+    </dl>
+  )
+}

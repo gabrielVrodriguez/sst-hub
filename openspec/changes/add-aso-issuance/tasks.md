@@ -22,7 +22,7 @@ Branch: `feature/aso-issuance` (from `feature/clinic-result-integration`, which 
 
 ## 5. Web console
 
-- [ ] 5.1 Add the "Emitir ASO" action and ASO link on the exam detail, the ASO detail page with `EventStatusBadge`, the ASO list with filters and the navigation entry; verify with Vitest tests and through the console at 1366px and 375px
+- [x] 5.1 Add the "Emitir ASO" action and ASO link on the exam detail, the ASO detail page with `EventStatusBadge`, the ASO list with filters and the navigation entry; verify with Vitest tests and through the console at 1366px and 375px
 
 ## 6. Integration and documentation
 
