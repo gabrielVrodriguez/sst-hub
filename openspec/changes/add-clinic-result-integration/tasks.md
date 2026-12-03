@@ -26,7 +26,7 @@ Branch: `feature/clinic-result-integration` (from `feature/exam-workflow`, which
 ## 6. REST API
 
 - [x] 6.1 Add `POST /api/exams/{id}/request-result`, the result and log in exam responses and the 422/503/502 mappers; verify with unit tests and on the running stack with an API script covering every outcome through simulated references
-- [ ] 6.2 Extend both smoke scripts (FIT result completes the exam; SLOW returns 503 and leaves it pending); verify both pass twice
+- [x] 6.2 Extend both smoke scripts (FIT result completes the exam; SLOW returns 503 and leaves it pending); verify both pass twice
 
 ## 7. Web console
 
