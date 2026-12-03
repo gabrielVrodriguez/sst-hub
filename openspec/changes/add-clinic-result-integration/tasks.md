@@ -34,7 +34,7 @@ Branch: `feature/clinic-result-integration` (from `feature/exam-workflow`, which
 
 ## 8. Integration and documentation
 
-- [ ] 8.1 Update `CLAUDE.md` and other documentation for the new integration rules and simulated references; verify the documented commands
+- [x] 8.1 Update `CLAUDE.md` and other documentation for the new integration rules and simulated references; verify the documented commands
 - [ ] 8.2 End-to-end verification from a clean clone (images rebuilt): console flow through result fetching (fit, pending, slow), both smoke scripts, `./mvnw clean verify`, `npm test` and `openspec validate --strict`
 
 ## Workflow follow-up
