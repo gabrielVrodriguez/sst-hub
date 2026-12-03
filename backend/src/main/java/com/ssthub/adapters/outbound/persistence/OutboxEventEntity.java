@@ -43,6 +43,12 @@ public class OutboxEventEntity {
     @Column(name = "attempts", nullable = false)
     private int attempts;
 
+    @Column(name = "next_attempt_at", nullable = false)
+    private Instant nextAttemptAt;
+
+    @Column(name = "claimed_until")
+    private Instant claimedUntil;
+
     @Column(name = "last_error", length = 255)
     private String lastError;
 
@@ -65,6 +71,7 @@ public class OutboxEventEntity {
         this.status = OutboxEventStatus.PENDING;
         this.attempts = 0;
         this.createdAt = createdAt;
+        this.nextAttemptAt = createdAt;
     }
 
     public Long getId() {
@@ -97,6 +104,14 @@ public class OutboxEventEntity {
 
     public int getAttempts() {
         return attempts;
+    }
+
+    public Instant getNextAttemptAt() {
+        return nextAttemptAt;
+    }
+
+    public Instant getClaimedUntil() {
+        return claimedUntil;
     }
 
     public String getLastError() {

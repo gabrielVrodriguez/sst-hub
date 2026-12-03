@@ -9,7 +9,7 @@ Branch: `feature/outbox-dispatch` (from `feature/aso-issuance`, which it depends
 
 ## 2. Application
 
-- [ ] 2.1 Implement `RetryPolicy`, the ports `OutboxDispatchStore`, `IntegrationEventPublisher` and `TargetSimulation`, `OutboxDispatcher` and `OutboxService` (list, summary, manual retry, target mode); verify with unit tests (backoff schedule, success, retry, terminal failure, runtime failure, fenced update, empty batch, retry only for failed)
+- [x] 2.1 Implement `RetryPolicy`, the ports `OutboxDispatchStore`, `IntegrationEventPublisher` and `TargetSimulation`, `OutboxDispatcher` and `OutboxService` (list, summary, manual retry, target mode); verify with unit tests (backoff schedule, success, retry, terminal failure, runtime failure, fenced update, empty batch, retry only for failed)
 
 ## 3. Adapters
 
