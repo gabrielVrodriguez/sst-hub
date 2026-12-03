@@ -122,9 +122,13 @@ public class ExamResource {
         return ResultRequestResponse.from(results.requestResult(id, request.getVersion()));
     }
 
-    /** Issues the ASO of a completed exam (201, Location {@code /api/asos/{asoId}}). */
+    /**
+     * Issues the ASO of a completed exam (201, Location {@code /api/asos/{asoId}}). The request has
+     * no body, so any content type is accepted.
+     */
     @POST
     @Path("{id}/aso")
+    @Consumes(MediaType.WILDCARD)
     public Response issueAso(@PathParam("id") Long id, @Context UriInfo uriInfo) {
         AsoDetails details = asos.issue(id);
         return Response.created(uriInfo.getBaseUriBuilder().path("asos").path(String.valueOf(details.getAso().getId())).build())

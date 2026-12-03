@@ -18,7 +18,7 @@ Branch: `feature/aso-issuance` (from `feature/clinic-result-integration`, which 
 ## 4. REST API
 
 - [x] 4.1 Add `POST /api/exams/{id}/aso`, `GET /api/asos/{id}`, `GET /api/asos` and `asoId` in exam responses; verify with unit tests and an API script on the running stack (issue, duplicate, not completed, unknown exam, filters)
-- [ ] 4.2 Extend both smoke scripts (issue an ASO for the completed exam, event `PENDING`); verify both pass twice
+- [x] 4.2 Extend both smoke scripts (issue an ASO for the completed exam, event `PENDING`); verify both pass twice
 
 ## 5. Web console
 
