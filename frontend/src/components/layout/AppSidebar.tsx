@@ -13,7 +13,7 @@ import {
   SidebarRail,
 } from '@/components/ui/sidebar'
 import { BrandMark } from './BrandMark'
-import { navigationItems } from './navigation'
+import { isActiveSection, navigationItems } from './navigation'
 
 export function AppSidebar() {
   const { pathname } = useLocation()
@@ -36,8 +36,8 @@ export function AppSidebar() {
             <SidebarMenu>
               {navigationItems.map((item) => (
                 <SidebarMenuItem key={item.to}>
-                  <SidebarMenuButton asChild isActive={pathname === item.to} tooltip={item.label}>
-                    <NavLink to={item.to} end>
+                  <SidebarMenuButton asChild isActive={isActiveSection(item.to, pathname)} tooltip={item.label}>
+                    <NavLink to={item.to} end={item.to === '/'}>
                       <item.icon aria-hidden="true" />
                       <span>{item.label}</span>
                     </NavLink>
