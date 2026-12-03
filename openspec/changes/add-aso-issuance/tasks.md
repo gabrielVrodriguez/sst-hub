@@ -4,7 +4,7 @@ Branch: `feature/aso-issuance` (from `feature/clinic-result-integration`, which 
 
 ## 1. Schema and domain
 
-- [ ] 1.1 Write `V5__create_aso_and_outbox.sql` (`aso` with `uk_aso_exam`, FKs, CHECKs and list indexes; `outbox_event` with `uk_outbox_event_id`, JSON payload, status CHECK and `(status, id)` index); verify it applies after V1–V4 on an empty MySQL 8.4
+- [x] 1.1 Write `V5__create_aso_and_outbox.sql` (`aso` with `uk_aso_exam`, FKs, CHECKs and list indexes; `outbox_event` with `uk_outbox_event_id`, JSON payload, status CHECK and `(status, id)` index); verify it applies after V1–V4 on an empty MySQL 8.4
 - [ ] 1.2 Implement `Aso.issue` (completed exam with result, snapshot) and `AsoIssued`; verify with domain unit tests
 
 ## 2. Application
