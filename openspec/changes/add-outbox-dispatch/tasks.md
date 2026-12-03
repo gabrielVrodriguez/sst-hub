@@ -5,7 +5,7 @@ Branch: `feature/outbox-dispatch` (from `feature/aso-issuance`, which it depends
 ## 1. Decision and schema
 
 - [x] 1.1 Write ADR-009 (EJB timer dispatcher with `SKIP LOCKED` claiming, lease and fencing) and point ADR-003's pending status to it
-- [ ] 1.2 Write `V6__outbox_dispatch.sql` (`next_attempt_at` backfilled, `claimed_until`, dispatch index, `s2220_receipt`); verify it applies after V1–V5 on an empty MySQL 8.4 and on a database with events
+- [x] 1.2 Write `V6__outbox_dispatch.sql` (`next_attempt_at` backfilled, `claimed_until`, dispatch index, `s2220_receipt`); verify it applies after V1–V5 on an empty MySQL 8.4 and on a database with events
 
 ## 2. Application
 
