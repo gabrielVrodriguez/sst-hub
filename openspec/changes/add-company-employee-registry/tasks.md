@@ -37,7 +37,7 @@ Branch: `feature/company-employee-registry` (from `develop`). Commit at least on
 
 ## 7. Integration and documentation
 
-- [ ] 7.1 Update `CLAUDE.md` (migrations folder, `db-migrate` service, integration tests and `-DskipITs`, layering rules for transactions in application services) and record the migration approach as ADR-008; verify the documented commands run as written
+- [x] 7.1 Update `CLAUDE.md` (migrations folder, `db-migrate` service, integration tests and `-DskipITs`, layering rules for transactions in application services) and record the migration approach as ADR-008; verify the documented commands run as written
 - [ ] 7.2 End-to-end verification from a clean state (`docker compose down -v`, fresh clone, images rebuilt): the stack reaches healthy, a company and an employee are registered through the console on desktop and at 375px, both smoke scripts pass, and `./mvnw clean verify`, `npm test` and `openspec validate --strict` succeed
 
 ## Workflow follow-up

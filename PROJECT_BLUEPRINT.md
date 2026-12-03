@@ -562,6 +562,10 @@ number of patterns in the codebase.
 
   Database                MySQL 8                 Relational persistence
 
+  Schema migrations       Flyway (SQL)            Versioned schema applied
+                                                  before deployment
+                                                  (ADR-008)
+
   Backend tests           JUnit 5 + Mockito 4.x   Unit testing while
                                                   preserving Java 8
                                                   compatibility
@@ -800,7 +804,8 @@ sst-hub/
 │   │   ├── ADR-004-wsdl-first-soap.md
 │   │   ├── ADR-005-visual-direction.md
 │   │   ├── ADR-006-openspec-sdd.md
-│   │   └── ADR-007-containerized-runtime.md
+│   │   ├── ADR-007-containerized-runtime.md
+│   │   └── ADR-008-schema-migrations.md
 │   ├── design-system/
 │   │   └── visual-guidelines.md
 │   ├── sdd/
