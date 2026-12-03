@@ -27,7 +27,7 @@ Branch: `feature/aso-issuance` (from `feature/clinic-result-integration`, which 
 ## 6. Integration and documentation
 
 - [x] 6.1 Update `CLAUDE.md` and other documentation for the ASO and outbox rules; verify the documented commands
-- [ ] 6.2 End-to-end verification from a clean clone (images rebuilt): console flow from scheduling to ASO, both smoke scripts, `./mvnw clean verify`, `npm test` and `openspec validate --strict`
+- [x] 6.2 End-to-end verification from a clean clone (images rebuilt): console flow from scheduling to ASO, both smoke scripts, `./mvnw clean verify`, `npm test` and `openspec validate --strict`
 
 ## Workflow follow-up
 
