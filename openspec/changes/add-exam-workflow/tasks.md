@@ -4,7 +4,7 @@ Branch: `feature/exam-workflow` (from `develop`). Commit at least once per task 
 
 ## 1. Schema
 
-- [ ] 1.1 Write `V3__create_occupational_exam.sql` (exam table with version, cancellation reason, CHECK constraints, the stored generated `open_exam_key` with `uk_exam_open_per_type`, `uk_exam_clinic_reference`, indexes; `exam_status_history` table); verify it applies on an empty MySQL 8.4 after V1–V2 and that inserting two open exams of the same type for one employee fails while a cancelled one does not block
+- [x] 1.1 Write `V3__create_occupational_exam.sql` (exam table with version, cancellation reason, CHECK constraints, the stored generated `open_exam_key` with `uk_exam_open_per_type`, `uk_exam_clinic_reference`, indexes; `exam_status_history` table); verify it applies on an empty MySQL 8.4 after V1–V2 and that inserting two open exams of the same type for one employee fails while a cancelled one does not block
 
 ## 2. Domain
 
