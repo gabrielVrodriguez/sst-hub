@@ -19,7 +19,7 @@ Branch: `feature/project-foundation` (from `develop`). Commit at least once per 
 - [x] 3.1 Create the package layout `com.ssthub.{domain,application,adapters.inbound.rest,adapters.outbound.persistence,adapters.outbound.soap}` and the JAX-RS application (`@ApplicationPath("/api")`); verify the module builds
 - [x] 3.2 Implement `HealthProbe` (port) and `HealthCheckService` (per-probe timeout and aggregation) with JUnit 5 + Mockito tests (all UP; one DOWN; probe throwing; probe timing out); verify with `./mvnw -pl backend test`
 - [x] 3.3 Implement `HealthResource` (200/503 mapping, JSON-B) and `DatabaseHealthProbe` over `java:jboss/datasources/SstHubDS`; verify the resource mapping with unit tests
-- [ ] 3.4 Copy the WSDL into the backend, generate the client with `wsimport`, implement `ClinicProviderHealthProbe` (configurable endpoint, connect and read timeouts) and the WSDL copies equality test; verify with `./mvnw verify`
+- [x] 3.4 Copy the WSDL into the backend, generate the client with `wsimport`, implement `ClinicProviderHealthProbe` (configurable endpoint, connect and read timeouts) and the WSDL copies equality test; verify with `./mvnw verify`
 
 ## 4. Container runtime
 
