@@ -81,11 +81,11 @@ M0 delivered the runtime (WildFly 26.1.3 on Java 8 with the `SstHubDS` JTA datas
 ### D6 — Frontend
 - **New dependencies:**
   - `@tanstack/react-query`: server state, caching and invalidation after mutations;
-  - `@tanstack/react-table`, via the shadcn data-table pattern;
   - `react-hook-form`, `zod` and `@hookform/resolvers`: forms and client-side validation that mirrors the API rules;
   - `sonner`: toasts.
 
-  shadcn components added: `table`, `input`, `label`, `form`, `select`, `popover`, `command` (company combobox), `pagination`, `dropdown-menu` and `sonner`.
+  shadcn components added: `table`, `input`, `label`, `field`, `select`, `popover`, `command` (company combobox), `pagination`, `dropdown-menu` and `sonner`.
+  - *Dropped during implementation:* `@tanstack/react-table`. Paging and search run on the server, so the plain shadcn `Table` is enough, and the current major version (v9) has a new API that would add risk without value. `next-themes` was also dropped: the toaster uses the light theme only.
 - **Routes** are user-facing, so they are in pt-BR: `/empresas`, `/empresas/nova`, `/empresas/:id`, `/funcionarios?empresa=:id`, `/funcionarios/novo` and `/funcionarios/:id`. Navigation marks the section active for nested routes.
 - **Shared code:**
   - `src/lib/documents.ts` holds the CNPJ (numeric and alphanumeric) and CPF format, mask and check-digit functions, unit-tested with the same cases as the backend;
