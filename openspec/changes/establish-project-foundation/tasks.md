@@ -34,7 +34,7 @@ Branch: `feature/project-foundation` (from `develop`). Commit at least once per 
 - [x] 5.1 Create `frontend/` with Vite `react-ts`, `react-router-dom`, Tailwind CSS v4, shadcn/ui, Vitest + Testing Library and the dev proxy `/sst-hub-backend → localhost:8080`; verify `npm run dev`, `npm run build` and `npm test` succeed
 - [x] 5.2 Map the visual-guideline tokens to the shadcn theme variables and build `AppShell` (shadcn `Sidebar`, top bar), `PageHeader` (with `Breadcrumb`) and `SectionPanel`; verify visually on desktop and below 768px (sidebar collapsed and keyboard-operable)
 - [x] 5.3 Create the typed client `src/api/health.ts`, `StatusBadge` (text plus color) and the "System status" page (loading, all UP, dependency DOWN with summary, backend unreachable with "Retry"); verify with Vitest tests for each state and manually against the backend
-- [ ] 5.4 Create `frontend/Dockerfile` (Node build stage, nginx serving static files and proxying `/sst-hub-backend/` to `wildfly:8080`) and add the `frontend` service on port 3000 to `docker-compose.yml`; verify `docker compose up --build` serves the console at `http://localhost:3000` with the status page showing everything `UP`
+- [x] 5.4 Create `frontend/Dockerfile` (Node build stage, nginx serving static files and proxying `/sst-hub-backend/` to `wildfly:8080`) and add the `frontend` service on port 3000 to `docker-compose.yml`; verify `docker compose up --build` serves the console at `http://localhost:3000` with the status page showing everything `UP`
 
 ## 6. Documentation and end-to-end verification
 

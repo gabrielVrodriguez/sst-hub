@@ -1,6 +1,6 @@
 # SST Hub - one-command runtime (ADR-007).
 #
-#   docker compose up --build
+#   docker compose up --build        -> web console on http://localhost:3000
 #
 # Every variable has a synthetic local default, so no .env file is required.
 # Copy .env.example to .env only to override ports or credentials.
@@ -50,6 +50,16 @@ services:
       timeout: 10s
       retries: 18
       start_period: 30s
+
+  frontend:
+    build:
+      context: ./frontend
+    image: sst-hub/frontend:local
+    ports:
+      - "${SST_WEB_PORT:-3000}:80"
+    depends_on:
+      wildfly:
+        condition: service_healthy
 
 volumes:
   mysql-data:
