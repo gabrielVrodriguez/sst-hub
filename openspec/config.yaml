@@ -40,7 +40,7 @@ rules:
   specs:
     - Specify observable behavior with testable scenarios; do not prescribe class names or frameworks.
     - Use normative MUST/SHALL language for required behavior and include WHEN/THEN scenarios.
-    - Do not turn environment installation or IDE setup into requirements; those belong in tasks and docs/setup.
+    - Do not turn environment installation or IDE setup into requirements; those belong in tasks and the README.
     - Use synthetic data and preserve the explicit no-real-eSocial boundary.
   design:
     - Explain impacted modules, inbound/outbound ports, adapters, API contracts, persistence and transaction boundaries.
@@ -49,6 +49,7 @@ rules:
   tasks:
     - Break work into small ordered tasks, each with an explicit verification command or observable result.
     - Include unit/integration tests, frontend screens and documentation in the task group that introduces the behavior.
+    - Every frontend task verifies the layout at 375px (mobile) and 1366px (desktop).
     - Keep tasks suitable for focused Git branches and reviewable pull requests.
 
 operations:

@@ -202,7 +202,9 @@ Design principles:
 -   **Accessibility:** maintain visible focus states, sufficient color
     contrast, clear form errors and keyboard-operable controls.
 
-The initial frontend is desktop-first. The layout may use a collapsible
+The frontend is desktop-first and fully usable on mobile devices from
+375px wide; every screen is verified at mobile and desktop widths. The
+layout may use a collapsible
 sidebar, compact top navigation, page headers, section panels, form
 controls, data tables, status indicators, alerts and confirmation
 dialogs. Component details and design tokens are maintained in
@@ -804,8 +806,6 @@ sst-hub/
 │   ├── sdd/
 │   │   ├── openspec-workflow.md
 │   │   └── config.yaml.example
-│   ├── bootstrap/
-│   │   └── initial-foundation/  # reference material for first OpenSpec change
 │   ├── architecture/
 │   └── diagrams/
 ├── openspec/                   # created by `openspec init`
@@ -845,7 +845,7 @@ The project uses:
 - `openspec/changes/archive/`: completed change history.
 - `CLAUDE.md`: permanent instructions for Claude Code, including Java 8 constraints, architecture boundaries, privacy and Git discipline.
 
-Do not create a second active SDD system in a root-level `specs/` directory. The previous `specs/001-project-foundation/` draft has been moved to `docs/bootstrap/initial-foundation/` and is reference material for the first OpenSpec change only; it is not the canonical specification store.
+Do not create a second active SDD system in a root-level `specs/` directory. An earlier foundation draft served only as input to the first OpenSpec change (`establish-project-foundation`) and was removed once that change superseded it.
 
 ### 14.2 Standard OpenSpec lifecycle
 
@@ -883,15 +883,16 @@ After initialization, review the generated `openspec/config.yaml` and merge the 
 
 Restart Claude Code if it was already open so it discovers the installed skills.
 
-### 14.4 First OpenSpec change
+### 14.4 Changes per milestone
 
-Create the first change for the local engineering foundation, using `docs/bootstrap/initial-foundation/` as background material:
+Each roadmap milestone (section 17) is one OpenSpec change. The first change,
+`establish-project-foundation` (M0), established the Java 8 build, both WAR deployments, the
+containerized runtime, the WSDL-first SOAP contract, the health check and the web console shell,
+without business features. Later milestones start with:
 
 ```text
-/openspec-propose Establish the Java 8 and WildFly project foundation
+/openspec-propose <milestone scope>
 ```
-
-The proposal should cover the repository/toolchain setup, Java 8 Maven compilation, the two independently deployable WARs, WildFly deployment proof, and reproducible local setup. It must not expand into business features before the foundation is validated.
 
 Use `/openspec-explore` first only if there is a material unresolved design question. Use `/openspec-apply-change` only after the proposal, specs, design and tasks are approved. Once the change is complete and verified, use `/openspec-archive-change`.
 

@@ -1,0 +1,21 @@
+# Development overrides for the WildFly service.
+#
+#   ./mvnw package -Pdev-deploy                                     # build WARs into ./.deploy
+#   docker compose -f docker-compose.yml -f compose.dev.yaml up --build
+#
+# - ./.deploy replaces the image's deployments directory. Run `./mvnw package -Pdev-deploy`
+#   after a change: it copies the WAR and writes a <war>.dodeploy marker, and the deployment
+#   scanner redeploys it within a few seconds without restarting the server.
+# - Marker-driven deploys (SST_AUTO_DEPLOY_ZIPPED=false) avoid redeploy loops caused by coarse
+#   file timestamps on Windows/macOS bind mounts.
+# - JDWP remote debugging on port 8787 (IntelliJ: Run > Edit Configurations > Remote JVM Debug).
+
+services:
+  wildfly:
+    command: ["/opt/jboss/wildfly/bin/standalone.sh", "-b", "0.0.0.0", "--debug", "8787"]
+    environment:
+      SST_AUTO_DEPLOY_ZIPPED: "false"
+    ports:
+      - "8787:8787"
+    volumes:
+      - ./.deploy:/opt/jboss/wildfly/standalone/deployments
