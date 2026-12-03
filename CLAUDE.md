@@ -16,8 +16,9 @@ All repository content is written in English: code, comments, OpenSpec
 artifacts, ADRs, documentation, commit messages and PR descriptions.
 Brazilian domain terms (ASO, eSocial, PCMSO) keep their original form.
 
-Exception: user-facing UI text is Brazilian Portuguese (`pt-BR`), because the product targets
-Brazilian occupational-health workflows. Code identifiers in the frontend remain in English.
+Exception: user-facing text is Brazilian Portuguese (`pt-BR`), because the product targets
+Brazilian occupational-health workflows. This covers the UI and the API messages that the UI
+displays (validation, conflict and not-found messages). Code identifiers remain in English.
 
 ## Technology baseline
 
@@ -45,10 +46,11 @@ and verify every new dependency before adding it.
 ``` text
 pom.xml                  Maven aggregator/parent
 backend/                 sst-hub-backend.war (REST, domain, persistence, SOAP client, Outbox)
+backend/src/main/resources/db/migration/   versioned SQL migrations (Flyway, ADR-008)
 legacy-soap-provider/    legacy-soap-provider.war (mock clinic SOAP provider)
 frontend/                web console (Dockerfile + nginx.conf for the runtime image)
 docker/wildfly/          WildFly image and configure.cli (driver module, datasource, scanner)
-scripts/                 smoke tests (smoke.sh, smoke.ps1)
+scripts/                 smoke tests (smoke.sh, smoke.ps1) and check-viewport.mjs
 openspec/                specs (current behavior) and changes (proposals, designs, tasks)
 docs/adr/                architecture decision records
 docs/design-system/      visual guidelines (frontend source of truth)
@@ -59,10 +61,13 @@ docs/design-system/      visual guidelines (frontend source of truth)
 ``` text
 docker compose up --build                                  run the full stack (console :3000, API :8080, MySQL :3307)
 docker compose -f docker-compose.yml -f compose.dev.yaml up --build   development mode (redeploy + JDWP on :8787)
-./mvnw clean verify                                        build and test both WARs (JAVA_HOME must be JDK 8)
+./mvnw clean verify                                        build, unit tests and MySQL integration tests (JDK 8 + Docker)
+./mvnw clean verify -DskipITs                              same without the Testcontainers integration tests
+docker compose run --rm db-migrate info                    migration status (db-migrate applies migrations on `up`)
 ./mvnw package -Pdev-deploy -DskipTests                    (re)deploy WARs to the development stack
 scripts/smoke.sh | scripts\smoke.ps1                       smoke test the running stack
 cd frontend && npm run dev | npm test | npm run build      frontend workflow
+node scripts/check-viewport.mjs <outDir> 375 <url>...      mobile layout check (device emulation, no overflow)
 openspec validate --strict                                 validate specs and changes
 ```
 
@@ -75,16 +80,26 @@ On Windows Git Bash, prefix `docker compose exec ... /opt/...` commands with
 1.  Keep the backend a modular monolith with pragmatic Hexagonal
     Architecture (ADR-002).
 2.  Domain code must not depend on REST, SOAP, JPA, CDI or WildFly
-    APIs.
-3.  Application use cases depend on domain types and ports.
+    APIs (no `javax.*` imports in `domain`).
+3.  Application use cases depend on domain types and ports. Application
+    services may use the CDI scope and `javax.transaction.Transactional`
+    annotations (transaction boundary), never JPA, JAX-RS or WildFly APIs.
+    Use a CDI producer in `infrastructure.config` when wiring needs
+    container resources.
 4.  Infrastructure adapters implement ports; domain code never calls
     infrastructure directly.
 5.  Keep SOAP request/response classes at the SOAP adapter boundary.
 6.  Map persistence models at the persistence boundary.
 7.  Use transactions for business operations that must be atomic. ASO
     issuance and Outbox event creation must be atomic (ADR-003).
-8.  Event processing must be idempotent.
-9.  Do not add design patterns for decoration. Each abstraction must
+8.  The schema is owned by Flyway migrations (ADR-008): never rely on
+    `hbm2ddl` to create or update tables; name constraints explicitly.
+9.  Validate request shape at the REST boundary (Bean Validation, explicit
+    `RequestValidator`, custom constraints delegating to domain rules) and
+    keep invariants in the domain. Errors use the shared body
+    `{code, message, fieldErrors}`.
+10. Event processing must be idempotent.
+11. Do not add design patterns for decoration. Each abstraction must
     solve a real problem.
 
 ## Frontend rules
@@ -154,6 +169,8 @@ tests and the frontend screens that expose it.
 -   Handle SOAP faults, timeouts and malformed responses explicitly;
     never swallow exceptions.
 -   Do not log secrets or unnecessary personal information.
+-   Persistence adapters are covered by `*IT` tests against MySQL 8.4
+    (Testcontainers) using the production migrations.
 -   Test priorities: exam lifecycle transitions, result validation, ASO
     issuance rules, duplicate issuance prevention, atomic ASO + Outbox
     persistence, event idempotency and retries, SOAP mapping and

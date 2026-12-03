@@ -62,4 +62,31 @@ if ($response.Content -notmatch 'resultStatus>COMPLETED<') { Fail "unexpected ge
 if ($response.Content -notmatch 'professionalConclusion>FIT<') { Fail "unexpected getExamResult conclusion: $($response.Content)" }
 Pass "getExamResult(CLN-1001) returned COMPLETED/FIT"
 
+# 4. Registry: register a company and an employee (201, or 409 when the script already ran), then find them.
+$api = "$BaseUrl/sst-hub-backend/api"
+
+function Invoke-Register([string]$url, [hashtable]$body) {
+    try {
+        Invoke-WebRequest -Uri $url -Method Post -UseBasicParsing -TimeoutSec 15 `
+            -ContentType 'application/json; charset=utf-8' -Body ($body | ConvertTo-Json -Compress) | Out-Null
+    } catch [System.Net.WebException] {
+        $status = [int]$_.Exception.Response.StatusCode
+        if ($status -ne 409) { Fail "registration at $url returned HTTP $status" }
+    }
+}
+
+Invoke-Register "$api/companies" @{ legalName = 'Smoke Test Industria Ltda'; cnpj = 'SS.T00.000/0001-40' }
+$companies = Invoke-RestMethod -Uri "$api/companies?q=SST00000000140" -TimeoutSec 15
+if ($companies.totalItems -lt 1) { Fail 'registered company not found by CNPJ' }
+$companyId = $companies.items[0].id
+Pass "company registered and found by alphanumeric CNPJ (id $companyId)"
+
+Invoke-Register "$api/employees" @{
+    companyId = $companyId; cpf = '390.533.447-05'; fullName = 'Smoke Test Worker'
+    birthDate = '1990-01-15'; admissionDate = '2024-03-01'; jobTitle = 'Operator'; department = 'Production'
+}
+$employees = Invoke-RestMethod -Uri "$api/employees?companyId=$companyId&q=390533" -TimeoutSec 15
+if ($employees.totalItems -lt 1 -or $employees.items[0].maskedCpf -ne '***.533.447-**') { Fail 'employee not found or CPF not masked' }
+Pass 'employee registered and found with masked CPF'
+
 Write-Host 'Smoke test passed.'

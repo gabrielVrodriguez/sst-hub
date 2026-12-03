@@ -1,4 +1,4 @@
-import { Activity, LayoutDashboard, type LucideIcon } from 'lucide-react'
+import { Activity, Building2, LayoutDashboard, Users, type LucideIcon } from 'lucide-react'
 
 export interface NavigationItem {
   label: string
@@ -9,5 +9,13 @@ export interface NavigationItem {
 /** Primary navigation. Business modules are added here as they are implemented. */
 export const navigationItems: NavigationItem[] = [
   { label: 'Visão geral', to: '/', icon: LayoutDashboard },
+  { label: 'Empresas', to: '/empresas', icon: Building2 },
+  { label: 'Funcionários', to: '/funcionarios', icon: Users },
   { label: 'Status do sistema', to: '/status', icon: Activity },
 ]
+
+/** A section is active on its own path and on every nested path (lists, forms and detail pages). */
+export function isActiveSection(itemPath: string, pathname: string): boolean {
+  if (itemPath === '/') return pathname === '/'
+  return pathname === itemPath || pathname.startsWith(itemPath + '/')
+}
