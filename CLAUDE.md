@@ -16,6 +16,9 @@ All repository content is written in English: code, comments, OpenSpec
 artifacts, ADRs, documentation, commit messages and PR descriptions.
 Brazilian domain terms (ASO, eSocial, PCMSO) keep their original form.
 
+Exception: user-facing UI text is Brazilian Portuguese (`pt-BR`), because the product targets
+Brazilian occupational-health workflows. Code identifiers in the frontend remain in English.
+
 ## Technology baseline
 
 -   Java 8 for source, bytecode and build: Maven runs on JDK 8 through
@@ -24,7 +27,7 @@ Brazilian domain terms (ASO, eSocial, PCMSO) keep their original form.
     26.1.3.Final supplies the implementations.
 -   JAX-RS (REST), JAX-WS (SOAP, WSDL-first), CDI, JPA, JTA, Bean
     Validation, JSON-B.
--   MySQL 8.
+-   MySQL 8.4 (LTS).
 -   Backend tests: JUnit 5 and Mockito 4.x (the last Java 8-compatible
     line).
 -   Frontend: React, TypeScript, Vite, Tailwind CSS and shadcn/ui
@@ -43,8 +46,9 @@ and verify every new dependency before adding it.
 pom.xml                  Maven aggregator/parent
 backend/                 sst-hub-backend.war (REST, domain, persistence, SOAP client, Outbox)
 legacy-soap-provider/    legacy-soap-provider.war (mock clinic SOAP provider)
-frontend/                web console
-docker/                  Dockerfiles, WildFly CLI scripts, nginx config
+frontend/                web console (Dockerfile + nginx.conf for the runtime image)
+docker/wildfly/          WildFly image and configure.cli (driver module, datasource, scanner)
+scripts/                 smoke tests (smoke.sh, smoke.ps1)
 openspec/                specs (current behavior) and changes (proposals, designs, tasks)
 docs/adr/                architecture decision records
 docs/setup/              environment and runtime documentation
@@ -53,16 +57,19 @@ docs/design-system/      visual guidelines (frontend source of truth)
 
 ## Commands
 
-Available once the project foundation change is implemented:
-
 ``` text
-docker compose up --build                                  run the full stack (console on :3000, API on :8080)
-docker compose -f docker-compose.yml -f compose.dev.yaml up   development mode (redeploy + JDWP on :8787)
-./mvnw clean verify                                        build and test both WARs (JDK 8)
-./mvnw package -Pdev-deploy                                redeploy WARs to the development stack
+docker compose up --build                                  run the full stack (console :3000, API :8080, MySQL :3307)
+docker compose -f docker-compose.yml -f compose.dev.yaml up --build   development mode (redeploy + JDWP on :8787)
+./mvnw clean verify                                        build and test both WARs (JAVA_HOME must be JDK 8)
+./mvnw package -Pdev-deploy -DskipTests                    (re)deploy WARs to the development stack
+scripts/smoke.sh | scripts\smoke.ps1                       smoke test the running stack
 cd frontend && npm run dev | npm test | npm run build      frontend workflow
 openspec validate --strict                                 validate specs and changes
 ```
+
+See `docs/setup/local-environment.md` for configuration details and troubleshooting.
+On Windows Git Bash, prefix `docker compose exec ... /opt/...` commands with
+`MSYS_NO_PATHCONV=1` so container paths are not rewritten.
 
 ## Architecture rules
 
