@@ -15,4 +15,8 @@ public final class QueryParamsAccess {
     public static Long optionalId(String field, String value) {
         return QueryParams.optionalId(field, value);
     }
+
+    public static <E extends Enum<E>> E optionalEnum(String field, String value, Class<E> type) {
+        return QueryParams.optionalEnum(field, value, type);
+    }
 }
