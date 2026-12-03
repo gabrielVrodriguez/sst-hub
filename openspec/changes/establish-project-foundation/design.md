@@ -121,7 +121,7 @@ The WSDL with an embedded XSD lives at `legacy-soap-provider/src/main/webapp/WEB
 - [WildFly download during image build] The release URL may be slow or unavailable. → Pin the version and checksum; Docker layer caching avoids repeated downloads.
 - [First image build time] The Maven and WildFly layers make the first build take several minutes. → BuildKit cache mounts for `~/.m2`, and dependency resolution is layered before source copying.
 - [Bind mounts on Docker Desktop for Windows/macOS] Coarse file timestamps make the timestamp-driven scanner redeploy in a loop (observed during implementation). → Development mode uses marker-driven deploys (`.dodeploy`), which do not depend on timestamps.
-- [Local `JAVA_HOME` pointing to a newer JDK] → The enforcer rule fails fast with a clear message, and `docs/setup/` explains how to select JDK 8 for this project only.
+- [Local `JAVA_HOME` pointing to a newer JDK] → The enforcer rule fails fast with a clear message, and the README explains how to select JDK 8 for this project only.
 - [WildFly 26.1 is no longer maintained] → It is used only as a local compatibility target and is not exposed publicly (Blueprint §9.1).
 - [WSDL duplicated in two modules] → An equality test covers it while the contract is v1.
 - [Copied shadcn components drift from upstream] → Accepted: the components are owned code and are upgraded deliberately.

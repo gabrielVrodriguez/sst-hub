@@ -87,14 +87,32 @@ docker compose -f docker-compose.yml -f compose.dev.yaml up --build  # auto-rede
 cd frontend && npm install && npm run dev                            # console on :5173 with hot reload
 ```
 
-See the [local environment guide](docs/setup/local-environment.md) for how each piece is
-configured, the development loop, IntelliJ remote debugging and troubleshooting.
+In development mode, the deployment scanner is marker-driven (`<war>.dodeploy`, written by the `dev-deploy` profile) because bind mounts on
+Windows/macOS report coarse timestamps that would otherwise trigger redeploy loops. For IntelliJ
+remote debugging, add a *Remote JVM Debug* configuration on `localhost:8787`.
+
+### Building on JDK 8
+
+The Maven build must run on JDK 8; any other JDK fails fast with an explicit message. Keep your
+default JDK and point `JAVA_HOME` to JDK 8 for this project only (in IntelliJ: Project SDK = JDK 8
+and Maven runner JRE = project JDK).
+
+## Troubleshooting
+
+| Symptom | Cause and fix |
+|---|---|
+| `SST Hub must be built with JDK 8` | Maven is running on another JDK: set `JAVA_HOME` to JDK 8. |
+| Docker API connection error | Docker Desktop is not running. |
+| `port is already allocated` (3000, 8080 or 3307) | Override `SST_WEB_PORT`, `SST_HTTP_PORT` or `SST_DB_HOST_PORT` in `.env` (see `.env.example`). |
+| `wildfly` stays `unhealthy` | `curl localhost:8080/sst-hub-backend/api/health`: the JSON names the failing dependency; `docker compose logs wildfly` has details. |
+| Health reports `database` DOWN | MySQL is unreachable; the connection pool recovers automatically once it is back. |
+| Development mode keeps redeploying | Start with both compose files so `SST_AUTO_DEPLOY_ZIPPED=false` is applied. |
+| Start from an empty database | `docker compose down -v` removes the MySQL volume. |
 
 ## Documentation
 
 - [Product and technical blueprint](PROJECT_BLUEPRINT.md): scope, domain, architecture and roadmap
 - [Architecture decision records](docs/adr/)
-- [Local environment guide](docs/setup/local-environment.md)
 - [Visual guidelines](docs/design-system/visual-guidelines.md)
 - [Spec-driven workflow (OpenSpec)](docs/sdd/openspec-workflow.md) and [capability specs](openspec/specs/)
 - [Engineering guidelines for AI-assisted development](CLAUDE.md)

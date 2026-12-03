@@ -194,7 +194,7 @@
                             <rules>
                                 <requireJavaVersion>
                                     <version>[1.8,1.9)</version>
-                                    <message>SST Hub must be built with JDK 8. Point JAVA_HOME to a JDK 8 installation (see docs/setup/local-environment.md).</message>
+                                    <message>SST Hub must be built with JDK 8. Point JAVA_HOME to a JDK 8 installation (see README, Building on JDK 8).</message>
                                 </requireJavaVersion>
                                 <requireMavenVersion>
                                     <version>[3.6.3,)</version>

@@ -12,7 +12,7 @@ Before implementing business rules, the project must prove its riskiest technica
 - SOAP provider with an original, synthetic WSDL-first contract: an availability operation and an exam-result lookup over a fixed synthetic catalog.
 - Backend REST health endpoint reporting database and SOAP provider availability. It is the first use case that validates the hexagonal organization (ports and adapters).
 - React + TypeScript web console (shadcn/ui on Tailwind CSS, themed with project tokens) with the application shell and a system status page.
-- Step-by-step environment documentation in `docs/setup/`, a README quick start and ADR-007 for the containerized runtime.
+- Environment documentation: a README with quick start, development mode and troubleshooting, and ADR-007 for the containerized runtime.
 - Removal of `docs/bootstrap/initial-foundation/`, superseded by this change.
 
 ## Capabilities
@@ -37,4 +37,4 @@ Before implementing business rules, the project must prove its riskiest technica
 - New modules: `backend/`, `legacy-soap-provider/`, `frontend/`, root aggregator `pom.xml`.
 - New runtime: `docker-compose.yml`, `compose.dev.yaml`, Dockerfiles and WildFly CLI scripts under `docker/`.
 - Dependencies: Java EE 8 API (`provided`), MySQL Connector/J (WildFly module), JUnit 5, Mockito 4.x, JAX-WS Maven plugin (wsimport), React, Vite, TypeScript, Tailwind CSS, shadcn/ui, Vitest.
-- Documentation: README, `docs/setup/`, ADR-007, references to the former `docs/bootstrap/`.
+- Documentation: README, ADR-007, references to the former `docs/bootstrap/`.
