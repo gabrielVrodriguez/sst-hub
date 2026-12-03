@@ -32,6 +32,9 @@ public interface ExamRepository {
     /** Exams ordered by scheduled date, most recent first. */
     PageResult<ExamSummary> search(ExamSearchCriteria criteria, PageRequest pageRequest);
 
+    /** Identifier of the exam's ASO, once issued (read model link). */
+    Optional<Long> findAsoId(Long examId);
+
     /** Status history of the exam, oldest first. */
     List<ExamStatusChange> history(Long examId);
 }

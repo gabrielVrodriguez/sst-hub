@@ -17,14 +17,26 @@ public final class ExamDetails {
     private final Company company;
     private final List<ExamStatusChange> history;
     private final List<ClinicRequestEntry> clinicRequests;
+    private final Long asoId;
 
     public ExamDetails(OccupationalExam exam, Employee employee, Company company, List<ExamStatusChange> history,
                        List<ClinicRequestEntry> clinicRequests) {
+        this(exam, employee, company, history, clinicRequests, null);
+    }
+
+    public ExamDetails(OccupationalExam exam, Employee employee, Company company, List<ExamStatusChange> history,
+                       List<ClinicRequestEntry> clinicRequests, Long asoId) {
+        this.asoId = asoId;
         this.exam = exam;
         this.employee = employee;
         this.company = company;
         this.history = Collections.unmodifiableList(new ArrayList<>(history));
         this.clinicRequests = Collections.unmodifiableList(new ArrayList<>(clinicRequests));
+    }
+
+    /** The exam's ASO, once issued. */
+    public Long getAsoId() {
+        return asoId;
     }
 
     public OccupationalExam getExam() {

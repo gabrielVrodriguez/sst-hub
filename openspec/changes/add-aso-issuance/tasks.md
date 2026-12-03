@@ -9,7 +9,7 @@ Branch: `feature/aso-issuance` (from `feature/clinic-result-integration`, which 
 
 ## 2. Application
 
-- [ ] 2.1 Define `AsoRepository`, the `Outbox` port and `OutboxEvent`, and implement `AsoService` (issue, get, search) with the ASO link in exam details; verify with Mockito tests (no save or event on invalid status or duplicate, save before append, payload content)
+- [x] 2.1 Define `AsoRepository`, the `Outbox` port and `OutboxEvent`, and implement `AsoService` (issue, get, search) with the ASO link in exam details; verify with Mockito tests (no save or event on invalid status or duplicate, save before append, payload content)
 
 ## 3. Persistence
 

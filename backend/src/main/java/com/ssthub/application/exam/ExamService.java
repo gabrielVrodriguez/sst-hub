@@ -130,7 +130,7 @@ public class ExamService {
         Company company = companies.findById(employee.getCompanyId())
                 .orElseThrow(() -> new IllegalStateException("Company missing for employee " + employee.getId()));
         return new ExamDetails(exam, employee, company, exams.history(exam.getId()),
-                clinicRequests.recent(exam.getId(), RECENT_CLINIC_REQUESTS));
+                clinicRequests.recent(exam.getId(), RECENT_CLINIC_REQUESTS), exams.findAsoId(exam.getId()).orElse(null));
     }
 
     private LocalDate today() {
