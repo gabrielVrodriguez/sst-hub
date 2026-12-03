@@ -14,8 +14,8 @@ Branch: `feature/company-employee-registry` (from `develop`). Commit at least on
 
 ## 3. Application layer
 
-- [ ] 3.1 Define the ports `CompanyRepository` and `EmployeeRepository`, the `PageRequest`/`PageResult` types, the search criteria, the commands and views, and the application exceptions `NotFoundException` and `ConflictException`; verify the module compiles with no JPA, JAX-RS or WildFly imports under `application` or `domain` (grep check)
-- [ ] 3.2 Implement `CompanyService` and `EmployeeService` (`@ApplicationScoped` and `@Transactional`; register, update, get, search; uniqueness pre-checks; injected `Clock`) and a `Clock` producer in `infrastructure.config`; verify with Mockito unit tests for success, conflict, not-found, unknown company, immutable-field and pagination cases
+- [x] 3.1 Define the ports `CompanyRepository` and `EmployeeRepository`, the `PageRequest`/`PageResult` types, the search criteria, the commands and views, and the application exceptions `NotFoundException` and `ConflictException`; verify the module compiles with no JPA, JAX-RS or WildFly imports under `application` or `domain` (grep check)
+- [x] 3.2 Implement `CompanyService` and `EmployeeService` (`@ApplicationScoped` and `@Transactional`; register, update, get, search; uniqueness pre-checks; injected `Clock`) and a `Clock` producer in `infrastructure.config`; verify with Mockito unit tests for success, conflict, not-found, unknown company, immutable-field and pagination cases
 
 ## 4. Persistence adapter
 
