@@ -26,6 +26,7 @@ public class ExamResponse {
     private String clinicReference;
     private String cancellationReason;
     private Result result;
+    private Long asoId;
     private List<HistoryEntry> history = new ArrayList<>();
     private List<ClinicRequest> clinicRequests = new ArrayList<>();
 
@@ -46,6 +47,7 @@ public class ExamResponse {
         for (ExamStatusChange change : details.getHistory()) {
             response.history.add(new HistoryEntry(change));
         }
+        response.asoId = details.getAsoId();
         if (exam.getResult() != null) {
             response.result = new Result(exam.getResult());
         }
@@ -101,6 +103,11 @@ public class ExamResponse {
 
     public List<HistoryEntry> getHistory() {
         return history;
+    }
+
+    /** The exam's ASO, once issued. */
+    public Long getAsoId() {
+        return asoId;
     }
 
     /** Present only for completed exams. */
