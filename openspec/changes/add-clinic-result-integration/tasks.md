@@ -4,7 +4,7 @@ Branch: `feature/clinic-result-integration` (from `feature/exam-workflow`, which
 
 ## 1. Provider simulation
 
-- [ ] 1.1 Add simulated references `SIM-<id>-FIT|UNFIT|PENDING|SLOW|INVALID` to the provider (deterministic results, 5s delay for SLOW, missing conclusion for INVALID, not-found for unknown outcomes) keeping the fixed catalog; verify with provider unit tests for every outcome
+- [x] 1.1 Add simulated references `SIM-<id>-FIT|UNFIT|PENDING|SLOW|INVALID` to the provider (deterministic results, 5s delay for SLOW, missing conclusion for INVALID, not-found for unknown outcomes) keeping the fixed catalog; verify with provider unit tests for every outcome
 
 ## 2. Schema and domain
 
