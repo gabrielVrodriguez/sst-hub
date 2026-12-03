@@ -5,8 +5,12 @@ public class NotFoundException extends RuntimeException {
 
     private final String resource;
 
-    public NotFoundException(String resource, Object id) {
-        super(resource + " " + id + " não encontrado(a).");
+    /**
+     * @param resource resource type (e.g. "Empresa")
+     * @param message  user-facing message with correct grammatical agreement (e.g. "Empresa não encontrada.")
+     */
+    public NotFoundException(String resource, String message) {
+        super(message);
         this.resource = resource;
     }
 

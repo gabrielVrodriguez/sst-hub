@@ -13,6 +13,6 @@ public class NotFoundExceptionMapper implements ExceptionMapper<NotFoundExceptio
     @Override
     public Response toResponse(NotFoundException exception) {
         return ErrorResponses.of(Response.Status.NOT_FOUND,
-                new ErrorResponse(ErrorResponse.NOT_FOUND, exception.getResource() + " não encontrado(a)."));
+                new ErrorResponse(ErrorResponse.NOT_FOUND, exception.getMessage()));
     }
 }

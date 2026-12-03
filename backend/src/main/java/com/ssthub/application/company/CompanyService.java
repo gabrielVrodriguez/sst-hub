@@ -55,7 +55,7 @@ public class CompanyService {
 
     @Transactional(Transactional.TxType.SUPPORTS)
     public Company get(Long id) {
-        return companies.findById(id).orElseThrow(() -> new NotFoundException(RESOURCE, id));
+        return companies.findById(id).orElseThrow(() -> new NotFoundException(RESOURCE, "Empresa não encontrada."));
     }
 
     @Transactional(Transactional.TxType.SUPPORTS)

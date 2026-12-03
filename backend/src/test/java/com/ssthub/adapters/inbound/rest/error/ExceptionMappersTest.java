@@ -49,11 +49,11 @@ class ExceptionMappersTest {
     @Test
     @DisplayName("not found: 404 NOT_FOUND naming the resource")
     void notFound() {
-        Response response = new NotFoundExceptionMapper().toResponse(new NotFoundException("Empresa", 99L));
+        Response response = new NotFoundExceptionMapper().toResponse(new NotFoundException("Empresa", "Empresa não encontrada."));
 
         assertEquals(404, response.getStatus());
         assertEquals("NOT_FOUND", body(response).getCode());
-        assertEquals("Empresa não encontrado(a).", body(response).getMessage());
+        assertEquals("Empresa não encontrada.", body(response).getMessage());
     }
 
     @Test

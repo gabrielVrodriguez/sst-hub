@@ -91,7 +91,7 @@ public class EmployeeService {
     }
 
     private Employee find(Long id) {
-        return employees.findById(id).orElseThrow(() -> new NotFoundException(RESOURCE, id));
+        return employees.findById(id).orElseThrow(() -> new NotFoundException(RESOURCE, "Funcionário não encontrado."));
     }
 
     private Company companyOf(Employee employee) {

@@ -26,7 +26,7 @@ public class WebApplicationExceptionMapper implements ExceptionMapper<WebApplica
         }
         Response.StatusType statusType = exception.getResponse().getStatusInfo();
         return Response.status(statusType)
-                .type(javax.ws.rs.core.MediaType.APPLICATION_JSON_TYPE)
+                .type(com.ssthub.adapters.inbound.rest.RestApplication.JSON_UTF8)
                 .entity(new ErrorResponse("HTTP_" + status, statusType.getReasonPhrase()))
                 .build();
     }

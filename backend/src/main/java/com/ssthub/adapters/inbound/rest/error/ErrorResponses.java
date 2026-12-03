@@ -2,7 +2,7 @@ package com.ssthub.adapters.inbound.rest.error;
 
 import com.ssthub.domain.FieldViolation;
 
-import javax.ws.rs.core.MediaType;
+import com.ssthub.adapters.inbound.rest.RestApplication;
 import javax.ws.rs.core.Response;
 import java.util.List;
 
@@ -15,7 +15,7 @@ final class ErrorResponses {
     }
 
     static Response of(Response.Status status, ErrorResponse body) {
-        return Response.status(status).type(MediaType.APPLICATION_JSON_TYPE).entity(body).build();
+        return Response.status(status).type(RestApplication.JSON_UTF8).entity(body).build();
     }
 
     static Response validation(List<FieldViolation> violations) {
