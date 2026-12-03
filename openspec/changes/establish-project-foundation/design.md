@@ -68,11 +68,11 @@ In Java EE the application server supplies the framework implementations. WildFl
 3. **frontend** — `frontend/Dockerfile`: a Node build stage, then `nginx:alpine` serving the static build on host port 3000 and proxying `/sst-hub-backend/` to `wildfly:8080`. Browser calls are same-origin, so CORS is not needed.
 
 **Development mode** (`docker compose -f docker-compose.yml -f compose.dev.yaml up`):
-- mounts `./.deploy` (gitignored) over `standalone/deployments`, so the WildFly deployment scanner redeploys WARs copied there;
+- mounts `./.deploy` (gitignored) over `standalone/deployments` and switches the deployment scanner to marker-driven deploys (`SST_AUTO_DEPLOY_ZIPPED=false`): a WAR is (re)deployed when its `<war>.dodeploy` marker appears;
 - enables JDWP on port 8787 for IntelliJ remote debugging (`-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=8787`, Java 8 syntax);
 - exposes 8080 for the Vite dev server proxy.
 
-A Maven profile `dev-deploy` copies built WARs into `.deploy`, so redeploying is `./mvnw package -Pdev-deploy` on any OS or from IntelliJ. The frontend runs with `npm run dev`, proxying to `localhost:8080`.
+A Maven profile `dev-deploy` copies each built WAR into `.deploy` and writes its `.dodeploy` marker (maven-antrun-plugin), so redeploying is `./mvnw package -Pdev-deploy` on any OS or from IntelliJ. The frontend runs with `npm run dev`, proxying to `localhost:8080`.
 
 The driver is registered as a **module** rather than deployed as a jar: that is the standard production practice, and it makes WildFly's modular classloading explicit.
 
@@ -120,7 +120,7 @@ The WSDL with an embedded XSD lives at `legacy-soap-provider/src/main/webapp/WEB
 
 - [WildFly download during image build] The release URL may be slow or unavailable. → Pin the version and checksum; Docker layer caching avoids repeated downloads.
 - [First image build time] The Maven and WildFly layers make the first build take several minutes. → BuildKit cache mounts for `~/.m2`, and dependency resolution is layered before source copying.
-- [Bind mounts on Docker Desktop for Windows] The deployment scanner may detect file changes late. → The scanner polls by timestamp; the documented fallback is `docker compose restart wildfly`.
+- [Bind mounts on Docker Desktop for Windows/macOS] Coarse file timestamps make the timestamp-driven scanner redeploy in a loop (observed during implementation). → Development mode uses marker-driven deploys (`.dodeploy`), which do not depend on timestamps.
 - [Local `JAVA_HOME` pointing to a newer JDK] → The enforcer rule fails fast with a clear message, and `docs/setup/` explains how to select JDK 8 for this project only.
 - [WildFly 26.1 is no longer maintained] → It is used only as a local compatibility target and is not exposed publicly (Blueprint §9.1).
 - [WSDL duplicated in two modules] → An equality test covers it while the contract is v1.

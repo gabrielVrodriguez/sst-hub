@@ -40,6 +40,12 @@ batch
 #    internal bind address, so ?wsdl is usable from outside the container (e.g. SoapUI).
 /subsystem=webservices:write-attribute(name=wsdl-host, value=jbossws.undefined.host)
 
+# 5. Deployment scanner: timestamp-driven auto-deploy by default. Development mode
+#    (compose.dev.yaml) sets SST_AUTO_DEPLOY_ZIPPED=false so that only explicit <war>.dodeploy
+#    markers trigger redeploys; bind mounts on Windows/macOS report coarse timestamps that would
+#    otherwise make the scanner redeploy in a loop.
+/subsystem=deployment-scanner/scanner=default:write-attribute(name=auto-deploy-zipped, value="${env.SST_AUTO_DEPLOY_ZIPPED:true}")
+
 run-batch
 
 stop-embedded-server

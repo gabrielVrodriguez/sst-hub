@@ -45,6 +45,7 @@
         <maven-dependency-plugin.version>3.8.1</maven-dependency-plugin.version>
         <!-- 2.3.x is the last javax.* line of the JAX-WS RI plugin (4.x targets Jakarta EE and Java 11+). -->
         <jaxws-maven-plugin.version>2.3.7</jaxws-maven-plugin.version>
+        <maven-antrun-plugin.version>3.1.0</maven-antrun-plugin.version>
     </properties>
 
     <dependencyManagement>
@@ -76,6 +77,45 @@
             </dependency>
         </dependencies>
     </dependencyManagement>
+
+    <profiles>
+        <!--
+          Development redeploy: copies each built WAR into <repo>/.deploy, which compose.dev.yaml
+          mounts as WildFly's deployments directory, and writes a <war>.dodeploy marker so the
+          deployment scanner (marker-driven in development) redeploys it. Usage: ./mvnw package -Pdev-deploy
+        -->
+        <profile>
+            <id>dev-deploy</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-antrun-plugin</artifactId>
+                        <version>${maven-antrun-plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>copy-war-to-dev-deployments</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>run</goal>
+                                </goals>
+                                <configuration>
+                                    <target xmlns:if="ant:if">
+                                        <property name="war.file" value="${project.build.directory}/${project.build.finalName}.war"/>
+                                        <property name="deploy.dir" value="${maven.multiModuleProjectDirectory}/.deploy"/>
+                                        <!-- Only modules that produced a WAR; the aggregator has nothing to deploy. -->
+                                        <available file="${war.file}" property="war.present"/>
+                                        <copy if:set="war.present" file="${war.file}" todir="${deploy.dir}" overwrite="true"/>
+                                        <touch if:set="war.present" file="${deploy.dir}/${project.build.finalName}.war.dodeploy" mkdirs="true"/>
+                                    </target>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 
     <build>
         <pluginManagement>
