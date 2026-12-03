@@ -36,6 +36,7 @@
         <hibernate.version>5.3.28.Final</hibernate.version>  <!-- same line as WildFly 26.1.3 -->
         <hibernate-validator.version>6.0.23.Final</hibernate-validator.version>  <!-- same as WildFly 26.1.3 -->
         <jakarta-el.version>3.0.4</jakarta-el.version>
+        <resteasy.version>4.7.7.Final</resteasy.version>  <!-- same as WildFly 26.1.3; lets REST tests build Responses -->
         <mysql-connector.version>8.4.0</mysql-connector.version>
         <testcontainers.version>1.21.4</testcontainers.version>  <!-- 2.x requires a newer JDK -->
         <flyway.version>9.22.3</flyway.version>  <!-- last Java 8 line; applies the same SQL migrations in tests -->
@@ -107,6 +108,12 @@
                 <groupId>org.glassfish</groupId>
                 <artifactId>jakarta.el</artifactId>
                 <version>${jakarta-el.version}</version>
+                <scope>test</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.jboss.resteasy</groupId>
+                <artifactId>resteasy-core</artifactId>
+                <version>${resteasy.version}</version>
                 <scope>test</scope>
             </dependency>
             <dependency>
