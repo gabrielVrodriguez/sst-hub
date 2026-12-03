@@ -59,10 +59,10 @@ In Java EE the application server supplies the framework implementations. WildFl
 ### D4 — One-command runtime with Docker Compose
 `docker compose up --build` starts three services:
 
-1. **mysql** — `mysql:8.0` with database `sst_hub`, an application user, a named volume and a healthcheck. Host port 3307, so it does not conflict with a local MySQL.
+1. **mysql** — `mysql:8.4` (current LTS; 8.0 reached end of life in April 2026) with database `sst_hub`, an application user, a named volume and a healthcheck. Host port 3307, so it does not conflict with a local MySQL.
 2. **wildfly** — a custom image (`docker/wildfly/Dockerfile`), built in two stages:
    - *Build stage* (`maven:3.9-eclipse-temurin-8`): runs `./mvnw package` for both modules with a BuildKit cache mount for `~/.m2`, and copies the MySQL Connector/J jar via `dependency:copy`.
-   - *Runtime stage* (`eclipse-temurin:8-jdk`): downloads WildFly 26.1.3.Final from the official release URL, verifies its checksum and runs `docker/wildfly/configure.cli` with `embed-server`. The script registers the driver as a WildFly module (`com.mysql`) and creates `java:jboss/datasources/SstHubDS`. It then copies both WARs into `standalone/deployments` and runs as a non-root user.
+   - *Runtime stage* (`eclipse-temurin:8-jdk`): downloads WildFly 26.1.3.Final from the official release URL, verifies its checksum and runs `docker/wildfly/configure.cli` with `embed-server`. The script registers the driver as a WildFly module (`com.mysql`) and creates `java:jboss/datasources/SstHubDS`. It also sets the webservices `wsdl-host` to the request host so published WSDLs are usable outside the container. It then copies both WARs into `standalone/deployments` and runs as a non-root user.
    - Datasource credentials use WildFly expressions (`${env.SST_DB_USER}`, `${env.SST_DB_PASSWORD}`), resolved at runtime from Compose environment variables. The Compose file supplies synthetic local defaults (`${VAR:-default}`), so no `.env` is needed to run, and `.env.example` documents overrides.
    - The service waits for `mysql` to be healthy (`depends_on: condition: service_healthy`).
 3. **frontend** — `frontend/Dockerfile`: a Node build stage, then `nginx:alpine` serving the static build on host port 3000 and proxying `/sst-hub-backend/` to `wildfly:8080`. Browser calls are same-origin, so CORS is not needed.
@@ -82,7 +82,7 @@ The driver is registered as a **module** rather than deployed as a jar: that is 
 This decision is recorded as ADR-007.
 
 ### D5 — MySQL 8.0 and Connector/J
-`mysql:8.0` image and `com.mysql:mysql-connector-j` 8.x (Java 8 compatible; exact version pinned and verified during implementation). There is no schema in this change; the datasource is validated by the health check.
+`mysql:8.4` LTS image and `com.mysql:mysql-connector-j` 8.4.0 (Java 8 compatible). There is no schema in this change; the datasource is validated by the health check.
 
 ### D6 — WSDL-first SOAP contract and generated client
 The WSDL with an embedded XSD lives at `legacy-soap-provider/src/main/webapp/WEB-INF/wsdl/clinic-result-service.wsdl`, the standard WAR location referenced by `wsdlLocation` (namespace `urn:ssthub:clinic:v1`, document/literal wrapped; each response wraps a single result type so generated methods return values instead of `Holder` parameters). WSDL-first is to SOAP what OpenAPI-first is to REST: the contract is written first and Java types are generated from it.

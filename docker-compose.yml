@@ -1,0 +1,55 @@
+# SST Hub - one-command runtime (ADR-007).
+#
+#   docker compose up --build
+#
+# Every variable has a synthetic local default, so no .env file is required.
+# Copy .env.example to .env only to override ports or credentials.
+
+name: sst-hub
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${SST_DB_NAME:-sst_hub}
+      MYSQL_USER: ${SST_DB_USER:-ssthub}
+      MYSQL_PASSWORD: ${SST_DB_PASSWORD:-ssthub-local}
+      MYSQL_ROOT_PASSWORD: ${SST_DB_ROOT_PASSWORD:-ssthub-root-local}
+    ports:
+      # Host port 3307 avoids clashing with a locally installed MySQL on 3306.
+      - "${SST_DB_HOST_PORT:-3307}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u\"$$MYSQL_USER\" -p\"$$MYSQL_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  wildfly:
+    build:
+      context: .
+      dockerfile: docker/wildfly/Dockerfile
+    image: sst-hub/wildfly:local
+    environment:
+      SST_DB_HOST: mysql
+      SST_DB_PORT: "3306"
+      SST_DB_NAME: ${SST_DB_NAME:-sst_hub}
+      SST_DB_USER: ${SST_DB_USER:-ssthub}
+      SST_DB_PASSWORD: ${SST_DB_PASSWORD:-ssthub-local}
+    ports:
+      - "${SST_HTTP_PORT:-8080}:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      # Healthy only when the backend reports every dependency UP (HTTP 200).
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:8080/sst-hub-backend/api/health"]
+      interval: 10s
+      timeout: 10s
+      retries: 18
+      start_period: 30s
+
+volumes:
+  mysql-data:
