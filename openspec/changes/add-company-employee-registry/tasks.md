@@ -20,7 +20,7 @@ Branch: `feature/company-employee-registry` (from `develop`). Commit at least on
 ## 4. Persistence adapter
 
 - [x] 4.1 Add `persistence.xml` (JTA PU `sst-hub`, `SstHubDS`, `hbm2ddl.auto=validate`), the JPA entities, mappers and repository adapters (search with JOIN projection, count queries, stable ordering, flush and constraint-name translation to `ConflictException`); verify the WAR deploys and that a missing table makes the deployment fail with the table named
-- [ ] 4.2 Add the integration test setup (Failsafe, Testcontainers MySQL 8.4, Flyway Java API applying the same migrations, `RESOURCE_LOCAL` test PU with Hibernate 5.3, all test-scoped and Java 8 compatible) and `*IT` tests for both repositories (save and find, search filters and pagination, unique-constraint translation, CPF reused across companies); verify `./mvnw verify` runs them green and `-DskipITs` skips them
+- [x] 4.2 Add the integration test setup (Failsafe, Testcontainers MySQL 8.4, Flyway Java API applying the same migrations, `RESOURCE_LOCAL` test PU with Hibernate 5.3, all test-scoped and Java 8 compatible) and `*IT` tests for both repositories (save and find, search filters and pagination, unique-constraint translation, CPF reused across companies); verify `./mvnw verify` runs them green and `-DskipITs` skips them
 
 ## 5. REST API
 
