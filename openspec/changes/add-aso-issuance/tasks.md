@@ -13,7 +13,7 @@ Branch: `feature/aso-issuance` (from `feature/clinic-result-integration`, which 
 
 ## 3. Persistence
 
-- [ ] 3.1 Implement the JPA ASO repository and outbox adapter (JSON-B payload, constraint translation) and add the test-scope JSON-B provider; verify with `*IT` tests (round trip, filters, duplicate, atomic rollback of ASO plus event, JSON payload)
+- [x] 3.1 Implement the JPA ASO repository and outbox adapter (JSON-B payload, constraint translation) and add the test-scope JSON-B provider; verify with `*IT` tests (round trip, filters, duplicate, atomic rollback of ASO plus event, JSON payload)
 
 ## 4. REST API
 

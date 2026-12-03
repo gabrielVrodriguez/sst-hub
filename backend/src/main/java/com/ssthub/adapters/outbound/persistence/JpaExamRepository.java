@@ -103,10 +103,10 @@ public class JpaExamRepository implements ExamRepository {
 
     @Override
     public Optional<Long> findAsoId(Long examId) {
-        List<?> ids = entityManager.createNativeQuery("select id from aso where exam_id = ?1")
-                .setParameter(1, examId)
+        List<Long> ids = entityManager.createQuery("select a.id from AsoEntity a where a.examId = :examId", Long.class)
+                .setParameter("examId", examId)
                 .getResultList();
-        return ids.isEmpty() ? Optional.empty() : Optional.of(((Number) ids.get(0)).longValue());
+        return ids.isEmpty() ? Optional.empty() : Optional.of(ids.get(0));
     }
 
     @Override
