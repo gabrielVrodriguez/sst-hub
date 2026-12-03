@@ -17,7 +17,7 @@ Branch: `feature/clinic-result-integration` (from `feature/exam-workflow`, which
 
 ## 4. SOAP adapter
 
-- [ ] 4.1 Implement `SoapClinicResultGateway` (mapping, validation, fault/timeout/transport translation) and add the JDK-internal timeout keys to the client factory; verify with tests against an in-process `javax.xml.ws.Endpoint` fake (success, pending, fault, slow, malformed)
+- [x] 4.1 Implement `SoapClinicResultGateway` (mapping, validation, fault/timeout/transport translation) and add the JDK-internal timeout keys to the client factory; verify with tests against an in-process `javax.xml.ws.Endpoint` fake (success, pending, fault, slow, malformed)
 
 ## 5. Persistence
 

@@ -97,6 +97,14 @@
                 <artifactId>hibernate-core</artifactId>
                 <version>${hibernate.version}</version>
                 <scope>test</scope>
+                <exclusions>
+                    <!-- JDK 8 ships JAXB; this external runtime would also be picked up by the JDK's
+                         built-in JAX-WS in SOAP adapter tests and break fault serialization. -->
+                    <exclusion>
+                        <groupId>org.glassfish.jaxb</groupId>
+                        <artifactId>jaxb-runtime</artifactId>
+                    </exclusion>
+                </exclusions>
             </dependency>
             <dependency>
                 <groupId>org.hibernate.validator</groupId>
