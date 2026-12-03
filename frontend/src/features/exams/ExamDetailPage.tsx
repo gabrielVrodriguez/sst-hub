@@ -18,7 +18,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { Detail } from '@/features/companies/CompanyDetailPage'
 import { formatDate, todayIso } from '@/lib/dates'
-import { EXAM_STATUS_LABELS, EXAM_TYPE_LABELS } from './labels'
+import { EXAM_STATUS_LABELS, EXAM_TITLES, EXAM_TYPE_LABELS } from './labels'
 import { ExamHistory } from './ExamHistory'
 
 type DialogKind = 'performed' | 'reschedule' | 'cancel' | undefined
@@ -48,7 +48,7 @@ export function ExamDetailPage() {
   }
 
   const exam = query.data
-  const title = exam ? `Exame ${EXAM_TYPE_LABELS[exam.examType].toLowerCase()}` : 'Exame'
+  const title = exam ? EXAM_TITLES[exam.examType] : 'Exame'
 
   return (
     <>

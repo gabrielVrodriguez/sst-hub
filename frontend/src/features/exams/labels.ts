@@ -20,3 +20,12 @@ export const EXAM_STATUS_LABELS: Record<ExamStatus, string> = {
   COMPLETED: 'Concluído',
   CANCELLED: 'Cancelado',
 }
+
+/** Page titles: "Exame periódico", but "Exame de retorno ao trabalho". */
+export const EXAM_TITLES: Record<ExamType, string> = {
+  ADMISSION: 'Exame admissional',
+  PERIODIC: 'Exame periódico',
+  RETURN_TO_WORK: 'Exame de retorno ao trabalho',
+  RISK_CHANGE: 'Exame de mudança de risco ocupacional',
+  DISMISSAL: 'Exame demissional',
+}

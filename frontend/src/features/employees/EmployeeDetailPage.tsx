@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Detail } from '@/features/companies/CompanyDetailPage'
 import { formatDate } from '@/lib/dates'
+import { EmployeeExams } from './EmployeeExams'
 import { EmployeeForm } from './EmployeeForm'
 
 export function EmployeeDetailPage() {
@@ -89,6 +90,11 @@ export function EmployeeDetailPage() {
             </dl>
           </SectionPanel>
         ))}
+      {employee && !editing && (
+        <div className="mt-4">
+          <EmployeeExams employeeId={employee.id} />
+        </div>
+      )}
     </>
   )
 }

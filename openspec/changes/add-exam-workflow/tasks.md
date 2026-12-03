@@ -28,7 +28,7 @@ Branch: `feature/exam-workflow` (from `develop`). Commit at least once per task 
 
 - [x] 6.1 Add the "Exames" navigation entry, `ExamStatusBadge`, exam type/status labels, the exams API client, `EmployeeCombobox` and a reusable confirm/reason dialog; verify with Vitest tests
 - [x] 6.2 Implement the exams list (status/type/employee filters in the URL, pagination), the scheduling form and the exam detail (status-dependent actions, clinic reference editor, history timeline, concurrent-modification handling); verify with Vitest tests (actions per status, cancel requires reason, conflict handling)
-- [ ] 6.3 Add the exams section to the employee detail page; verify the full flow manually and with the viewport check at 375px and 1366px (no horizontal overflow)
+- [x] 6.3 Add the exams section to the employee detail page; verify the full flow manually and with the viewport check at 375px and 1366px (no horizontal overflow)
 
 ## 7. Integration and documentation
 
