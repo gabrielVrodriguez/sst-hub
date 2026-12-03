@@ -98,8 +98,19 @@ On Windows Git Bash, prefix `docker compose exec ... /opt/...` commands with
     `RequestValidator`, custom constraints delegating to domain rules) and
     keep invariants in the domain. Errors use the shared body
     `{code, message, fieldErrors}`.
-10. Event processing must be idempotent.
-11. Do not add design patterns for decoration. Each abstraction must
+10. Aggregates with a lifecycle (e.g. `OccupationalExam`) expose one
+    domain method per business action, never a status setter; each
+    transition records its own history entry, and a disallowed action
+    raises `InvalidStateTransitionException` (409
+    `INVALID_STATE_TRANSITION`).
+11. User-driven changes to such aggregates use optimistic concurrency:
+    JPA `@Version` plus the version the client loaded, sent with every
+    action (409 `CONCURRENT_MODIFICATION`).
+12. Enforce state-dependent uniqueness in MySQL with a stored generated
+    column and a unique index (no partial indexes in MySQL), and keep a
+    service pre-check only for a precise message.
+13. Event processing must be idempotent.
+14. Do not add design patterns for decoration. Each abstraction must
     solve a real problem.
 
 ## Frontend rules
@@ -115,6 +126,10 @@ On Windows Git Bash, prefix `docker compose exec ... /opt/...` commands with
     operable. Verify every UI change at 375px and 1366px. On mobile, forms
     use a single column and data tables scroll horizontally or switch to an
     explicitly designed compact layout.
+-   Use the styled `NativeSelect` for short fixed option lists (native
+    pickers on phones) and a combobox with server-side search for large
+    sets (companies, employees). Status values always use their badge
+    components (text plus icon).
 -   Do not copy third-party logos, proprietary icons, text,
     illustrations or exact screen compositions.
 

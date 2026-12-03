@@ -32,7 +32,7 @@ Branch: `feature/exam-workflow` (from `develop`). Commit at least once per task 
 
 ## 7. Integration and documentation
 
-- [ ] 7.1 Update `CLAUDE.md` if commands, rules or layout changed, and the documentation touched by the change; verify the documented commands
+- [x] 7.1 Update `CLAUDE.md` if commands, rules or layout changed, and the documentation touched by the change; verify the documented commands
 - [ ] 7.2 End-to-end verification from a clean clone (images rebuilt): stack healthy, an exam scheduled, performed and cancelled through the console at 1366px and 375px, both smoke scripts, `./mvnw clean verify`, `npm test` and `openspec validate --strict`
 
 ## Workflow follow-up
