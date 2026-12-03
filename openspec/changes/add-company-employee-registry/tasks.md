@@ -4,8 +4,8 @@ Branch: `feature/company-employee-registry` (from `develop`). Commit at least on
 
 ## 1. Schema migrations
 
-- [ ] 1.1 Write `V1__create_company.sql` and `V2__create_employee.sql` in `backend/src/main/resources/db/migration` (named unique constraints, foreign key, search indexes, InnoDB/utf8mb4); verify the SQL applies cleanly to an empty MySQL 8.4
-- [ ] 1.2 Add the `db-migrate` service (Flyway CLI image pinned to an exact version, migrations mounted read-only, credentials from the existing variables) and make `wildfly` depend on its successful completion; verify `docker compose up --build` applies V1–V2 on an empty volume, that a restart re-applies nothing (`flyway info` shows both as Success), and that a deliberately broken migration keeps `wildfly` from starting (then revert it)
+- [x] 1.1 Write `V1__create_company.sql` and `V2__create_employee.sql` in `backend/src/main/resources/db/migration` (named unique constraints, foreign key, search indexes, InnoDB/utf8mb4); verify the SQL applies cleanly to an empty MySQL 8.4
+- [x] 1.2 Add the `db-migrate` service (Flyway CLI image pinned to an exact version, migrations mounted read-only, credentials from the existing variables) and make `wildfly` depend on its successful completion; verify `docker compose up --build` applies V1–V2 on an empty volume, that a restart re-applies nothing (`flyway info` shows both as Success), and that a deliberately broken migration keeps `wildfly` from starting (then revert it)
 
 ## 2. Domain model
 
