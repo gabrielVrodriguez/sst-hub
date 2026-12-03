@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Clinic Result Service - contract v1.
+
+  Original, synthetic contract of the mock clinic provider used by SST Hub.
+  It represents an external legacy system and carries synthetic data only.
+  Style: document/literal wrapped.
+-->
+<wsdl:definitions name="ClinicResultService"
+                  targetNamespace="urn:ssthub:clinic:v1"
+                  xmlns:tns="urn:ssthub:clinic:v1"
+                  xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+                  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+                  xmlns:xs="http://www.w3.org/2001/XMLSchema">
+
+    <wsdl:types>
+        <xs:schema targetNamespace="urn:ssthub:clinic:v1" elementFormDefault="qualified">
+
+            <xs:simpleType name="ResultStatus">
+                <xs:restriction base="xs:string">
+                    <xs:enumeration value="COMPLETED"/>
+                    <xs:enumeration value="PENDING"/>
+                </xs:restriction>
+            </xs:simpleType>
+
+            <xs:simpleType name="ProfessionalConclusion">
+                <xs:restriction base="xs:string">
+                    <xs:enumeration value="FIT"/>
+                    <xs:enumeration value="UNFIT"/>
+                </xs:restriction>
+            </xs:simpleType>
+
+            <xs:complexType name="ExamResult">
+                <xs:sequence>
+                    <xs:element name="externalReference" type="xs:string"/>
+                    <xs:element name="resultStatus" type="tns:ResultStatus"/>
+                    <!-- Present only when resultStatus is COMPLETED. -->
+                    <xs:element name="professionalConclusion" type="tns:ProfessionalConclusion" minOccurs="0"/>
+                    <xs:element name="resultTimestamp" type="xs:dateTime" minOccurs="0"/>
+                    <xs:element name="professionalId" type="xs:string" minOccurs="0"/>
+                </xs:sequence>
+            </xs:complexType>
+
+            <xs:element name="ping">
+                <xs:complexType>
+                    <xs:sequence/>
+                </xs:complexType>
+            </xs:element>
+
+            <xs:complexType name="PingResult">
+                <xs:sequence>
+                    <xs:element name="status" type="xs:string"/>
+                    <xs:element name="serverTime" type="xs:dateTime"/>
+                </xs:sequence>
+            </xs:complexType>
+
+            <xs:element name="pingResponse">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="pingResult" type="tns:PingResult"/>
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+
+            <xs:element name="getExamResult">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="clinicReference" type="xs:string"/>
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+
+            <xs:element name="getExamResultResponse">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="examResult" type="tns:ExamResult"/>
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+
+            <xs:element name="clinicReferenceNotFound">
+                <xs:complexType>
+                    <xs:sequence>
+                        <xs:element name="clinicReference" type="xs:string"/>
+                    </xs:sequence>
+                </xs:complexType>
+            </xs:element>
+        </xs:schema>
+    </wsdl:types>
+
+    <wsdl:message name="PingRequest">
+        <wsdl:part name="parameters" element="tns:ping"/>
+    </wsdl:message>
+    <wsdl:message name="PingResponse">
+        <wsdl:part name="parameters" element="tns:pingResponse"/>
+    </wsdl:message>
+    <wsdl:message name="GetExamResultRequest">
+        <wsdl:part name="parameters" element="tns:getExamResult"/>
+    </wsdl:message>
+    <wsdl:message name="GetExamResultResponse">
+        <wsdl:part name="parameters" element="tns:getExamResultResponse"/>
+    </wsdl:message>
+    <wsdl:message name="ClinicReferenceNotFoundException">
+        <wsdl:part name="fault" element="tns:clinicReferenceNotFound"/>
+    </wsdl:message>
+
+    <wsdl:portType name="ClinicResultPortType">
+        <wsdl:operation name="ping">
+            <wsdl:input message="tns:PingRequest"/>
+            <wsdl:output message="tns:PingResponse"/>
+        </wsdl:operation>
+        <wsdl:operation name="getExamResult">
+            <wsdl:input message="tns:GetExamResultRequest"/>
+            <wsdl:output message="tns:GetExamResultResponse"/>
+            <wsdl:fault name="ClinicReferenceNotFound" message="tns:ClinicReferenceNotFoundException"/>
+        </wsdl:operation>
+    </wsdl:portType>
+
+    <wsdl:binding name="ClinicResultBinding" type="tns:ClinicResultPortType">
+        <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+        <wsdl:operation name="ping">
+            <soap:operation soapAction="urn:ssthub:clinic:v1:ping"/>
+            <wsdl:input><soap:body use="literal"/></wsdl:input>
+            <wsdl:output><soap:body use="literal"/></wsdl:output>
+        </wsdl:operation>
+        <wsdl:operation name="getExamResult">
+            <soap:operation soapAction="urn:ssthub:clinic:v1:getExamResult"/>
+            <wsdl:input><soap:body use="literal"/></wsdl:input>
+            <wsdl:output><soap:body use="literal"/></wsdl:output>
+            <wsdl:fault name="ClinicReferenceNotFound"><soap:fault name="ClinicReferenceNotFound" use="literal"/></wsdl:fault>
+        </wsdl:operation>
+    </wsdl:binding>
+
+    <wsdl:service name="ClinicResultService">
+        <wsdl:port name="ClinicResultPort" binding="tns:ClinicResultBinding">
+            <!-- Rewritten by the server to the deployed address when the WSDL is published. -->
+            <soap:address location="http://localhost:8080/legacy-soap-provider/ClinicResultService"/>
+        </wsdl:port>
+    </wsdl:service>
+</wsdl:definitions>
