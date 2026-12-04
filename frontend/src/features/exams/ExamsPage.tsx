@@ -13,6 +13,7 @@ import { ExamStatusBadge } from '@/components/status/ExamStatusBadge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatDate } from '@/lib/dates'
+import { CompanyCombobox } from '@/features/employees/CompanyCombobox'
 import { EmployeeCombobox } from './EmployeeCombobox'
 import { EXAM_STATUSES, EXAM_STATUS_LABELS, EXAM_TYPES, EXAM_TYPE_LABELS, type ExamStatus, type ExamType } from './labels'
 
@@ -22,6 +23,7 @@ export function ExamsPage() {
   const [params, setParams] = useSearchParams()
   const status = (params.get('status') ?? undefined) as ExamStatus | undefined
   const type = (params.get('tipo') ?? undefined) as ExamType | undefined
+  const companyId = params.get('empresa') ? Number(params.get('empresa')) : undefined
   const employeeId = params.get('funcionario') ? Number(params.get('funcionario')) : undefined
   const page = Number(params.get('pagina') ?? '0') || 0
 
@@ -37,10 +39,10 @@ export function ExamsPage() {
     })
 
   const query = useQuery({
-    queryKey: ['exams', { status, type, employeeId, page }],
-    queryFn: ({ signal }) => examsApi.search({ status, type, employeeId, page, size: PAGE_SIZE }, signal),
+    queryKey: ['exams', { status, type, companyId, employeeId, page }],
+    queryFn: ({ signal }) => examsApi.search({ status, type, companyId, employeeId, page, size: PAGE_SIZE }, signal),
   })
-  const hasFilter = !!(status || type || employeeId)
+  const hasFilter = !!(status || type || companyId || employeeId)
   const scheduleLink = employeeId ? `/exames/novo?funcionario=${employeeId}` : '/exames/novo'
 
   return (
@@ -58,8 +60,10 @@ export function ExamsPage() {
           </Button>
         }
       />
-      <div className="mb-4 grid gap-2 md:grid-cols-[minmax(0,18rem)_minmax(0,12rem)_minmax(0,14rem)_auto] md:items-center">
-        <EmployeeCombobox id="employeeFilter" value={employeeId} placeholder="Todos os funcionários"
+      <div className="mb-4 grid gap-2 md:grid-cols-2 md:items-center xl:grid-cols-[minmax(0,16rem)_minmax(0,16rem)_minmax(0,12rem)_minmax(0,14rem)_auto]">
+        <CompanyCombobox id="companyFilter" value={companyId} placeholder="Todas as empresas"
+          onChange={(id) => update({ empresa: id ? String(id) : undefined, funcionario: undefined })} />
+        <EmployeeCombobox id="employeeFilter" value={employeeId} placeholder="Todos os funcionários" companyId={companyId}
           onChange={(id) => update({ funcionario: id ? String(id) : undefined })} />
         <SelectField aria-label="Filtrar por status" value={status ?? ''} onValueChange={(value) => update({ status: value || undefined })}
           emptyLabel="Todos os status" options={EXAM_STATUSES.map((value) => ({ value, label: EXAM_STATUS_LABELS[value] }))} />

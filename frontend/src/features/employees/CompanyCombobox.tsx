@@ -47,7 +47,7 @@ export function CompanyCombobox({ id, value, onChange, placeholder = 'Selecione 
           aria-expanded={open}
           aria-invalid={invalid}
           disabled={disabled}
-          className="w-full justify-between font-normal"
+          className="h-9 w-full justify-between bg-transparent font-normal hover:bg-accent/50 dark:bg-input/30 dark:hover:bg-input/50"
         >
           <span className={cn('truncate', !selected.data && 'text-muted-foreground')}>
             {selected.data?.legalName ?? placeholder}

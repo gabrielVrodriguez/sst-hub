@@ -15,17 +15,20 @@ interface EmployeeComboboxProps {
   onChange: (employeeId: number | undefined) => void
   placeholder?: string
   invalid?: boolean
+  /** Restricts the search to one company (the employee list of a large tenant is long). */
+  companyId?: number
+  disabled?: boolean
 }
 
-/** Employee picker with server-side search by name, CPF or registration number. */
-export function EmployeeCombobox({ id, value, onChange, placeholder = 'Selecione o funcionário', invalid }: EmployeeComboboxProps) {
+/** Employee picker with server-side search by name, CPF or registration number, optionally within one company. */
+export function EmployeeCombobox({ id, value, onChange, placeholder = 'Selecione o funcionário', invalid, companyId, disabled }: EmployeeComboboxProps) {
   const [open, setOpen] = useState(false)
   const [term, setTerm] = useState('')
   const debouncedTerm = useDebouncedValue(term)
 
   const options = useQuery({
-    queryKey: ['employees', 'options', debouncedTerm],
-    queryFn: ({ signal }) => employeesApi.search({ q: debouncedTerm, size: 20 }, signal),
+    queryKey: ['employees', 'options', companyId, debouncedTerm],
+    queryFn: ({ signal }) => employeesApi.search({ companyId, q: debouncedTerm, size: 20 }, signal),
     enabled: open,
   })
   const selected = useQuery({
@@ -37,10 +40,10 @@ export function EmployeeCombobox({ id, value, onChange, placeholder = 'Selecione
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button id={id} type="button" variant="outline" role="combobox" aria-expanded={open} aria-invalid={invalid}
-          className="w-full justify-between font-normal">
+        <Button id={id} type="button" variant="outline" role="combobox" aria-expanded={open} aria-invalid={invalid} disabled={disabled}
+          className="h-9 w-full justify-between bg-transparent font-normal hover:bg-accent/50 dark:bg-input/30 dark:hover:bg-input/50">
           <span className={cn('truncate', !selected.data && 'text-muted-foreground')}>
-            {selected.data ? `${selected.data.fullName} · ${selected.data.companyLegalName}` : placeholder}
+            {selected.data ? (companyId ? selected.data.fullName : `${selected.data.fullName} · ${selected.data.companyLegalName}`) : placeholder}
           </span>
           <ChevronsUpDown aria-hidden="true" className="opacity-50" />
         </Button>
@@ -56,7 +59,9 @@ export function EmployeeCombobox({ id, value, onChange, placeholder = 'Selecione
                   <Check aria-hidden="true" className={cn(value === employee.id ? 'opacity-100' : 'opacity-0')} />
                   <span className="flex flex-col">
                     <span>{employee.fullName}</span>
-                    <span className="text-xs text-muted-foreground">{employee.companyLegalName} · {employee.maskedCpf}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {companyId ? `${employee.jobTitle} · ${employee.maskedCpf}` : `${employee.companyLegalName} · ${employee.maskedCpf}`}
+                    </span>
                   </span>
                 </CommandItem>
               ))}
