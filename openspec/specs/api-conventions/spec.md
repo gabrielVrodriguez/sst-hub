@@ -45,3 +45,21 @@ List endpoints SHALL return `items`, `page` (zero-based), `size`, `totalItems` a
 #### Scenario: Size above the limit
 - **WHEN** a client requests `size=500`
 - **THEN** the response is HTTP 400 with `code` `VALIDATION_ERROR` for `size`
+
+### Requirement: State conflict errors
+Requests that are valid in shape but not allowed in the resource's current state SHALL be rejected with HTTP 409: `code` `INVALID_STATE_TRANSITION` when the action is not allowed from the current status, and `code` `CONCURRENT_MODIFICATION` when the resource was changed by another request in the meantime. The message SHALL tell the user what happened.
+
+#### Scenario: Invalid transition
+- **WHEN** a client reschedules an exam that was cancelled
+- **THEN** the response is HTTP 409 with `code` `INVALID_STATE_TRANSITION`
+
+#### Scenario: Concurrent modification
+- **WHEN** a client's change loses a race with another change to the same exam
+- **THEN** the response is HTTP 409 with `code` `CONCURRENT_MODIFICATION`
+
+### Requirement: Integration error codes
+Failures of external integrations SHALL use dedicated codes in the shared error body, so clients can tell them apart from validation or state errors: `CLINIC_REFERENCE_NOT_FOUND` (HTTP 422), `CLINIC_UNAVAILABLE` (HTTP 503) and `CLINIC_INVALID_RESPONSE` (HTTP 502). Messages SHALL NOT expose hosts, stack traces or raw SOAP content.
+
+#### Scenario: Clinic unavailable
+- **WHEN** a request fails because the clinic cannot be reached
+- **THEN** the response is HTTP 503 with `code` `CLINIC_UNAVAILABLE` and a message suggesting a later retry
