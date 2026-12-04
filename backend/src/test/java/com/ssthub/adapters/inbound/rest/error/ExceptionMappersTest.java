@@ -106,6 +106,16 @@ class ExceptionMappersTest {
     }
 
     @Test
+    @DisplayName("state conflict outside the domain (e.g. retrying a processed event): 409 INVALID_STATE_TRANSITION")
+    void stateConflict() {
+        Response response = new StateConflictExceptionMapper().toResponse(
+                new com.ssthub.application.common.StateConflictException("Só é possível reprocessar eventos com status \"Falhou\"."));
+
+        assertEquals(409, response.getStatus());
+        assertEquals("INVALID_STATE_TRANSITION", body(response).getCode());
+    }
+
+    @Test
     @DisplayName("unreadable body: 400 MALFORMED_REQUEST, both as ProcessingException and as BadRequestException")
     void malformedRequest() {
         Response processing = new ProcessingExceptionMapper().toResponse(new ProcessingException(new JsonbException("bad")));

@@ -134,6 +134,7 @@ public class AsoResponse {
         private final int attempts;
         private final String lastError;
         private final Instant createdAt;
+        private final Instant nextAttemptAt;
         private final Instant processedAt;
 
         Event(OutboxEventView view) {
@@ -143,6 +144,7 @@ public class AsoResponse {
             this.attempts = view.getAttempts();
             this.lastError = view.getLastError();
             this.createdAt = view.getCreatedAt();
+            this.nextAttemptAt = view.getNextAttemptAt();
             this.processedAt = view.getProcessedAt();
         }
 
@@ -168,6 +170,11 @@ public class AsoResponse {
 
         public Instant getCreatedAt() {
             return createdAt;
+        }
+
+        /** Only meaningful while PENDING. */
+        public Instant getNextAttemptAt() {
+            return nextAttemptAt;
         }
 
         public Instant getProcessedAt() {
