@@ -30,7 +30,7 @@ class AsoResponseTest {
     @DisplayName("the ASO response carries the snapshot, a formatted CNPJ and the event state")
     void mapsDetails() {
         AsoResponse response = AsoResponse.from(new AsoDetails(ASO,
-                new OutboxEventView("e-1", "ASO_ISSUED", OutboxEventStatus.PENDING, 0, null, ISSUED, null)));
+                new OutboxEventView("e-1", "ASO_ISSUED", "ASO", 7L, OutboxEventStatus.PENDING, 0, null, ISSUED, ISSUED, null)));
 
         assertEquals(7L, response.getId());
         assertEquals(5L, response.getExamId());

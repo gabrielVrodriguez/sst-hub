@@ -13,15 +13,21 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Detail } from '@/features/companies/CompanyDetailPage'
 import { EXAM_TYPE_LABELS } from '@/features/exams/labels'
-import { EVENT_TYPE_LABELS } from '@/features/outbox/labels'
+import { ACTIVE_STATUSES, EVENT_TYPE_LABELS } from '@/features/outbox/labels'
 import { formatDate } from '@/lib/dates'
 
+const REFRESH_MS = 2000
 const dateTime = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 const formatInstant = (iso: string) => dateTime.format(new Date(iso))
 
 export function AsoDetailPage() {
   const id = Number(useParams().id)
-  const query = useQuery({ queryKey: ['aso', id], queryFn: ({ signal }) => asosApi.get(id, signal) })
+  const query = useQuery({
+    queryKey: ['aso', id],
+    queryFn: ({ signal }) => asosApi.get(id, signal),
+    // Follow the integration event live until the dispatcher settles it.
+    refetchInterval: (current) => (current.state.data?.event && ACTIVE_STATUSES.includes(current.state.data.event.status) ? REFRESH_MS : false),
+  })
   const aso = query.data
   const title = `ASO nº ${id}`
 
@@ -44,6 +50,7 @@ export function AsoDetailPage() {
           <AsoDocument aso={aso} />
           <SectionPanel title="Integração" description="Evento enviado aos sistemas integrados a partir do Outbox.">
             {aso.event ? <EventDetails event={aso.event} /> : <p className="text-sm text-muted-foreground">Sem evento de integração.</p>}
+            <Link to="/integracao" className="mt-4 inline-block text-sm text-primary hover:underline">Ver todos os eventos</Link>
           </SectionPanel>
         </div>
       )}
@@ -97,6 +104,9 @@ function EventDetails({ event }: { event: AsoEvent }) {
       <Detail label="Identificador" value={<code className="font-mono text-xs break-all">{event.eventId}</code>} />
       <Detail label="Tentativas" value={<span className="tabular-nums">{event.attempts}</span>} />
       <Detail label="Registrado em" value={formatInstant(event.createdAt)} />
+      {event.status === 'PENDING' && event.attempts > 0 && event.nextAttemptAt && (
+        <Detail label="Próxima tentativa" value={formatInstant(event.nextAttemptAt)} />
+      )}
       {event.processedAt && <Detail label="Processado em" value={formatInstant(event.processedAt)} />}
       {event.lastError && <Detail label="Último erro" value={event.lastError} />}
     </dl>

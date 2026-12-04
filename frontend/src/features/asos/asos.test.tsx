@@ -142,3 +142,22 @@ describe('ASO issuance from the exam detail', () => {
     expect(screen.queryByRole('button', { name: /Emitir ASO/ })).not.toBeInTheDocument()
   })
 })
+
+describe('ASO live event status', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('refreshes while the event is pending and stops once it is processed', async () => {
+    const fetchMock = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(jsonResponse(200, aso()))
+      .mockResolvedValue(jsonResponse(200, aso({ event: { ...aso().event, status: 'PROCESSED', attempts: 1, processedAt: '2026-12-03T15:00:02Z' } })))
+    vi.stubGlobal('fetch', fetchMock)
+    renderPage(<AsoDetailPage />, { path: '/asos/:id', route: '/asos/7' })
+
+    expect(await screen.findByText('Pendente')).toBeInTheDocument()
+    expect(await screen.findByText('Processado', {}, { timeout: 4000 })).toBeInTheDocument()
+    expect(screen.getByText('Processado em')).toBeInTheDocument()
+    const calls = fetchMock.mock.calls.length
+    await new Promise((resolve) => setTimeout(resolve, 2500))
+    expect(fetchMock.mock.calls.length).toBe(calls)
+  }, 10000)
+})

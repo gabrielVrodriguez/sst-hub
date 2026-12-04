@@ -88,7 +88,7 @@ class AsoServiceTest {
             Aso unsaved = call.getArgument(0);
             return Aso.restore(7L, unsaved.getExam(), unsaved.getWorker(), unsaved.getIssuedAt());
         });
-        OutboxEventView pending = new OutboxEventView("e-1", "ASO_ISSUED", OutboxEventStatus.PENDING, 0, null, NOW, null);
+        OutboxEventView pending = new OutboxEventView("e-1", "ASO_ISSUED", "ASO", 7L, OutboxEventStatus.PENDING, 0, null, NOW, NOW, null);
         when(outbox.latestFor("ASO", 7L)).thenReturn(Optional.of(pending));
 
         AsoDetails details = service.issue(5L);

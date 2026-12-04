@@ -57,7 +57,8 @@ public class JpaOutbox implements Outbox {
     }
 
     static OutboxEventView toView(OutboxEventEntity entity) {
-        return new OutboxEventView(entity.getEventId(), entity.getEventType(), entity.getStatus(), entity.getAttempts(),
-                entity.getLastError(), entity.getCreatedAt(), entity.getProcessedAt());
+        return new OutboxEventView(entity.getEventId(), entity.getEventType(), entity.getAggregateType(), entity.getAggregateId(),
+                entity.getStatus(), entity.getAttempts(), entity.getLastError(), entity.getCreatedAt(), entity.getNextAttemptAt(),
+                entity.getProcessedAt());
     }
 }

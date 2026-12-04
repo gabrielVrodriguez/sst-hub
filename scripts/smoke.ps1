@@ -7,7 +7,8 @@
     is published, that getExamResult returns the synthetic FIT result for CLN-1001, that a company
     and an employee can be registered and found, that an exam can be scheduled and performed, that
     a slow clinic answers 503 without changing the exam, that a FIT clinic result completes it, and
-    that its ASO is issued once with an integration event.
+    that its ASO is issued once with an integration event that the outbox dispatcher delivers
+    (the simulated target is set to NORMAL).
     Safe to rerun.
 
 .EXAMPLE
@@ -151,5 +152,15 @@ try {
 }
 if ($status -ne 409) { Fail "second ASO issuance returned HTTP $status" }
 Pass 'ASO issued with its ASO_ISSUED event; a second issuance is refused (409)'
+
+# 8. Outbox: with the simulated target available, the dispatcher delivers the event (up to 30 s).
+Invoke-RestMethod -Uri "$api/outbox/target" -Method Put -ContentType 'application/json' -Body '{"mode":"NORMAL"}' -TimeoutSec 15 | Out-Null
+$processed = $false
+for ($i = 0; $i -lt 30 -and -not $processed; $i++) {
+    $processed = (Invoke-RestMethod -Uri "$api/asos/$($aso.id)" -TimeoutSec 15).event.status -eq 'PROCESSED'
+    if (-not $processed) { Start-Sleep -Seconds 1 }
+}
+if (-not $processed) { Fail 'ASO event not processed within 30 s' }
+Pass 'ASO_ISSUED event delivered by the outbox dispatcher (PROCESSED)'
 
 Write-Host 'Smoke test passed.'
