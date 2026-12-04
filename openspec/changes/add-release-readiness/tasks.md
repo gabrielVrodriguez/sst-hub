@@ -8,7 +8,7 @@ Branch: `feature/release-readiness` (from `feature/outbox-dispatch`, which it de
 
 ## 2. Web console
 
-- [ ] 2.1 Turn the home page into the operational overview (counts with badges and links, periodic refresh); verify with Vitest tests and through the console at 1366px and 375px on seeded data
+- [x] 2.1 Turn the home page into the operational overview (counts with badges and links, periodic refresh); verify with Vitest tests and through the console at 1366px and 375px on seeded data
 
 ## 3. Continuous integration
 
