@@ -28,7 +28,7 @@ Branch: `feature/outbox-dispatch` (from `feature/aso-issuance`, which it depends
 ## 6. Integration and documentation
 
 - [x] 6.1 Update `CLAUDE.md` and other documentation for the dispatch rules and the target simulation; verify the documented commands
-- [ ] 6.2 End-to-end verification from a clean clone (images rebuilt): console flow from ASO issuance to processed event, failure and manual retry, both smoke scripts, `./mvnw clean verify`, `npm test` and `openspec validate --strict`
+- [x] 6.2 End-to-end verification from a clean clone (images rebuilt): console flow from ASO issuance to processed event, failure and manual retry, both smoke scripts, `./mvnw clean verify`, `npm test` and `openspec validate --strict`
 
 ## Workflow follow-up
 
