@@ -1,10 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Controller, useForm } from 'react-hook-form'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect } from 'react'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { z } from 'zod'
 
+import { employeesApi } from '@/api/employees'
 import { examsApi } from '@/api/exams'
 import { FormField } from '@/components/form/FormField'
 import { SelectField } from '@/components/form/SelectField'
@@ -15,10 +17,13 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { todayIso } from '@/lib/dates'
 import { applyServerErrors } from '@/lib/form-errors'
+import { CompanyCombobox } from '@/features/employees/CompanyCombobox'
 import { EmployeeCombobox } from './EmployeeCombobox'
 import { EXAM_TYPES, EXAM_TYPE_LABELS } from './labels'
 
 const schema = z.object({
+  /** Narrows the employee search; not sent to the API (the employee determines the company). */
+  companyId: z.number({ message: 'Empresa é obrigatória.' }),
   employeeId: z.number({ message: 'Funcionário é obrigatório.' }),
   examType: z.enum(EXAM_TYPES, { message: 'Tipo de exame é obrigatório.' }),
   scheduledDate: z
@@ -35,11 +40,22 @@ export function ScheduleExamPage() {
   const queryClient = useQueryClient()
   const [params] = useSearchParams()
   const presetEmployee = params.get('funcionario') ? Number(params.get('funcionario')) : undefined
-  const { register, control, handleSubmit, setError, formState } = useForm<ScheduleExamValues>({
+  const { register, control, handleSubmit, setError, setValue, formState } = useForm<ScheduleExamValues>({
     resolver: zodResolver(schema),
     defaultValues: { employeeId: presetEmployee, scheduledDate: '', clinicReference: '' },
   })
   const { errors, isSubmitting } = formState
+  const companyId = useWatch({ control, name: 'companyId' })
+
+  // Coming from an employee's page: the company is that employee's.
+  const preset = useQuery({
+    queryKey: ['employee', presetEmployee],
+    queryFn: ({ signal }) => employeesApi.get(presetEmployee as number, signal),
+    enabled: presetEmployee !== undefined,
+  })
+  useEffect(() => {
+    if (preset.data) setValue('companyId', preset.data.companyId)
+  }, [preset.data, setValue])
   const schedule = useMutation({
     mutationFn: examsApi.schedule,
     onSuccess: async (exam) => {
@@ -51,7 +67,8 @@ export function ScheduleExamPage() {
 
   const submit = handleSubmit(async (values) => {
     try {
-      await schedule.mutateAsync({ ...values, clinicReference: values.clinicReference || undefined })
+      const { companyId: _companyId, ...input } = values
+      await schedule.mutateAsync({ ...input, clinicReference: values.clinicReference || undefined })
     } catch (error) {
       applyServerErrors(error, setError, ['employeeId', 'examType', 'scheduledDate', 'clinicReference'])
     }
@@ -63,9 +80,23 @@ export function ScheduleExamPage() {
       <SectionPanel title="Dados do exame" description="Campos marcados com * são obrigatórios.">
         <form onSubmit={submit} noValidate className="space-y-5">
           <div className="grid gap-4 md:grid-cols-2">
-            <FormField id="employeeId" label="Funcionário" required error={errors.employeeId?.message}>
+            <FormField id="companyId" label="Empresa" required error={errors.companyId?.message}>
+              <Controller control={control} name="companyId"
+                render={({ field }) => (
+                  <CompanyCombobox id="companyId" value={field.value} invalid={!!errors.companyId}
+                    onChange={(id) => {
+                      if (id !== field.value) setValue('employeeId', undefined as unknown as number)
+                      field.onChange(id)
+                    }} />
+                )} />
+            </FormField>
+            <FormField id="employeeId" label="Funcionário" required error={errors.employeeId?.message}
+              description={companyId ? undefined : 'Selecione a empresa primeiro.'}>
               <Controller control={control} name="employeeId"
-                render={({ field }) => <EmployeeCombobox id="employeeId" value={field.value} onChange={field.onChange} invalid={!!errors.employeeId} />} />
+                render={({ field }) => (
+                  <EmployeeCombobox id="employeeId" value={field.value} onChange={field.onChange} invalid={!!errors.employeeId}
+                    companyId={companyId} disabled={!companyId} />
+                )} />
             </FormField>
             <FormField id="examType" label="Tipo de exame" required error={errors.examType?.message}>
               <Controller control={control} name="examType"

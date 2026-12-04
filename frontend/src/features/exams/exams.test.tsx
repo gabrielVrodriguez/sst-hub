@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 import { jsonResponse, renderPage } from '@/test/render'
@@ -179,13 +179,58 @@ describe('ScheduleExamPage', () => {
   beforeEach(() => vi.stubGlobal('fetch', vi.fn<typeof fetch>()))
   afterEach(() => vi.unstubAllGlobals())
 
-  it('reports the missing employee, type and date', async () => {
+  it('reports the missing company, employee, type and date', async () => {
     renderPage(<ScheduleExamPage />)
 
     await userEvent.click(screen.getByRole('button', { name: 'Agendar exame' }))
 
-    expect(await screen.findByText('Funcionário é obrigatório.')).toBeInTheDocument()
+    expect(await screen.findByText('Empresa é obrigatória.')).toBeInTheDocument()
+    expect(screen.getByText('Funcionário é obrigatório.')).toBeInTheDocument()
     expect(screen.getByText('Tipo de exame é obrigatório.')).toBeInTheDocument()
     expect(screen.getByText('Data do exame é obrigatória.')).toBeInTheDocument()
+  })
+})
+
+describe('ScheduleExamPage: company first', () => {
+  const company = { id: 1, legalName: 'Alfa Ltda', cnpj: '11.222.333/0001-81' }
+  const employee = { id: 10, companyId: 1, companyLegalName: 'Alfa Ltda', fullName: 'Ana Souza', cpf: '529.982.247-25',
+    birthDate: '1990-05-10', admissionDate: '2020-01-06', jobTitle: 'Soldadora', department: 'Produção' }
+  const listItem = { id: 10, fullName: 'Ana Souza', maskedCpf: '***.982.247-**', companyId: 1, companyLegalName: 'Alfa Ltda',
+    jobTitle: 'Soldadora', department: 'Produção', admissionDate: '2020-01-06' }
+  const page = (items: unknown[]) => ({ items, page: 0, size: 20, totalItems: items.length, totalPages: 1 })
+
+  const fetchMock = vi.fn<typeof fetch>(async (input) => {
+    const url = String(input)
+    if (url.includes('/companies/1')) return jsonResponse(200, company)
+    if (url.includes('/companies')) return jsonResponse(200, page([company]))
+    if (url.includes('/employees/10')) return jsonResponse(200, employee)
+    if (url.includes('/employees')) return jsonResponse(200, page([listItem]))
+    throw new Error('unexpected ' + url)
+  })
+  beforeEach(() => {
+    fetchMock.mockClear()
+    vi.stubGlobal('fetch', fetchMock)
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('enables the employee only after the company and searches within it', async () => {
+    renderPage(<ScheduleExamPage />)
+    expect(screen.getByRole('combobox', { name: /Funcionário/ })).toBeDisabled()
+    expect(screen.getByText('Selecione a empresa primeiro.')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('combobox', { name: /Empresa/ }))
+    await userEvent.click(await screen.findByRole('option', { name: /Alfa Ltda/ }))
+    await userEvent.click(screen.getByRole('combobox', { name: /Funcionário/ }))
+
+    expect(await screen.findByRole('option', { name: /Ana Souza/ })).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining('/employees?companyId=1'), expect.anything())
+  })
+
+  it("fills the company from the employee when opened from the employee's page", async () => {
+    renderPage(<ScheduleExamPage />, { path: '/exames/novo', route: '/exames/novo?funcionario=10' })
+
+    await waitFor(() => expect(screen.getByRole('combobox', { name: /Empresa/ })).toHaveTextContent('Alfa Ltda'))
+    expect(screen.getByRole('combobox', { name: /Funcionário/ })).toBeEnabled()
+    expect(await screen.findByText('Ana Souza')).toBeInTheDocument()
   })
 })
