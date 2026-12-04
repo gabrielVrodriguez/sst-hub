@@ -7,6 +7,9 @@ import { NewCompanyPage } from '@/features/companies/NewCompanyPage'
 import { EmployeeDetailPage } from '@/features/employees/EmployeeDetailPage'
 import { EmployeesPage } from '@/features/employees/EmployeesPage'
 import { NewEmployeePage } from '@/features/employees/NewEmployeePage'
+import { ExamDetailPage } from '@/features/exams/ExamDetailPage'
+import { ExamsPage } from '@/features/exams/ExamsPage'
+import { ScheduleExamPage } from '@/features/exams/ScheduleExamPage'
 import { HomePage } from '@/features/home/HomePage'
 import { SystemStatusPage } from '@/features/system-status/SystemStatusPage'
 
@@ -21,6 +24,9 @@ export default function App() {
         <Route path="/funcionarios" element={<EmployeesPage />} />
         <Route path="/funcionarios/novo" element={<NewEmployeePage />} />
         <Route path="/funcionarios/:id" element={<EmployeeDetailPage />} />
+        <Route path="/exames" element={<ExamsPage />} />
+        <Route path="/exames/novo" element={<ScheduleExamPage />} />
+        <Route path="/exames/:id" element={<ExamDetailPage />} />
         <Route path="/status" element={<SystemStatusPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

@@ -67,6 +67,27 @@ class ExceptionMappersTest {
     }
 
     @Test
+    @DisplayName("invalid state transition: 409 INVALID_STATE_TRANSITION with the pt-BR message")
+    void invalidStateTransition() {
+        Response response = new InvalidStateTransitionExceptionMapper().toResponse(
+                new com.ssthub.domain.exam.InvalidStateTransitionException(com.ssthub.domain.exam.ExamStatus.CANCELLED, "reagendar um exame"));
+
+        assertEquals(409, response.getStatus());
+        assertEquals("INVALID_STATE_TRANSITION", body(response).getCode());
+        assertEquals("Não é possível reagendar um exame com status \"Cancelado\".", body(response).getMessage());
+    }
+
+    @Test
+    @DisplayName("concurrent modification: 409 CONCURRENT_MODIFICATION")
+    void concurrentModification() {
+        Response response = new ConcurrentModificationExceptionMapper().toResponse(
+                new com.ssthub.application.common.ConcurrentModificationException("Recarregue."));
+
+        assertEquals(409, response.getStatus());
+        assertEquals("CONCURRENT_MODIFICATION", body(response).getCode());
+    }
+
+    @Test
     @DisplayName("unreadable body: 400 MALFORMED_REQUEST, both as ProcessingException and as BadRequestException")
     void malformedRequest() {
         Response processing = new ProcessingExceptionMapper().toResponse(new ProcessingException(new JsonbException("bad")));

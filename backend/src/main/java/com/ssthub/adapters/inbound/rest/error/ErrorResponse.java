@@ -13,6 +13,8 @@ public class ErrorResponse {
     public static final String MALFORMED_REQUEST = "MALFORMED_REQUEST";
     public static final String NOT_FOUND = "NOT_FOUND";
     public static final String CONFLICT = "CONFLICT";
+    public static final String INVALID_STATE_TRANSITION = "INVALID_STATE_TRANSITION";
+    public static final String CONCURRENT_MODIFICATION = "CONCURRENT_MODIFICATION";
     public static final String INTERNAL_ERROR = "INTERNAL_ERROR";
 
     private String code;
