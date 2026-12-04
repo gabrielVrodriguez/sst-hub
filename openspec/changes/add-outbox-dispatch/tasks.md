@@ -14,7 +14,7 @@ Branch: `feature/outbox-dispatch` (from `feature/aso-issuance`, which it depends
 ## 3. Adapters
 
 - [x] 3.1 Implement the JPA dispatch store (native `SKIP LOCKED` claim, conditional updates, list and summary) and the simulated S-2220 receiver; verify with `*IT` tests (claim and due time, concurrent claims disjoint, lease reclaim, fencing, idempotent receipt with duplicate count, manual retry)
-- [ ] 3.2 Add the `OutboxDispatchTimer` EJB; verify on the running stack that issued ASO events become `PROCESSED`
+- [x] 3.2 Add the `OutboxDispatchTimer` EJB; verify on the running stack that issued ASO events become `PROCESSED`
 
 ## 4. REST API
 
