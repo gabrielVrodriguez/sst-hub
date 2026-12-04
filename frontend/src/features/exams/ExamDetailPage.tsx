@@ -1,9 +1,10 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Ban, CalendarClock, ClipboardCheck } from 'lucide-react'
+import { Ban, CalendarClock, ClipboardCheck, FileCheck2, FilePlus2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { toast } from 'sonner'
 
+import { asosApi } from '@/api/asos'
 import { ApiError } from '@/api/client'
 import { examsApi, type Exam } from '@/api/exams'
 import { ActionDialog } from '@/components/feedback/ActionDialog'
@@ -23,11 +24,12 @@ import { ClinicRequests } from './ClinicRequests'
 import { ExamHistory } from './ExamHistory'
 import { ExamResultPanel } from './ExamResultPanel'
 
-type DialogKind = 'performed' | 'reschedule' | 'cancel' | undefined
+type DialogKind = 'performed' | 'reschedule' | 'cancel' | 'aso' | undefined
 
 export function ExamDetailPage() {
   const id = Number(useParams().id)
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
   const query = useQuery({ queryKey: ['exam', id], queryFn: ({ signal }) => examsApi.get(id, signal) })
   const [dialog, setDialog] = useState<DialogKind>()
   const [newDate, setNewDate] = useState('')
@@ -71,6 +73,23 @@ export function ExamDetailPage() {
       await query.refetch()
     } finally {
       setRequesting(false)
+    }
+  }
+
+  /** Issues the ASO and opens it; a conflict (already issued meanwhile) reloads the exam to show the link. */
+  const issueAso = async () => {
+    const current = query.data as Exam
+    try {
+      const aso = await asosApi.issue(current.id)
+      await queryClient.invalidateQueries({ queryKey: ['exam', id] })
+      await queryClient.invalidateQueries({ queryKey: ['asos'] })
+      toast.success('ASO emitido.')
+      navigate(`/asos/${aso.id}`)
+    } catch (error) {
+      if (error instanceof ApiError && (error.code === 'CONFLICT' || error.code === 'INVALID_STATE_TRANSITION')) {
+        await query.refetch()
+      }
+      throw error
     }
   }
 
@@ -123,6 +142,10 @@ export function ExamDetailPage() {
         title="Registrar realização" description="Confirma que o exame foi realizado na clínica? Ele passa a aguardar o resultado."
         confirmLabel="Registrar realização"
         onConfirm={() => run((current) => examsApi.markPerformed(current.id, current.version), 'Realização registrada.')} />
+      <ActionDialog open={dialog === 'aso'} onOpenChange={(open) => !open && setDialog(undefined)}
+        title="Emitir ASO" confirmLabel="Emitir ASO"
+        description="O ASO registra a conclusão da clínica e os dados atuais do funcionário e da empresa. Depois de emitido, não pode ser alterado."
+        onConfirm={issueAso} />
       <ActionDialog open={dialog === 'reschedule'} onOpenChange={(open) => !open && setDialog(undefined)}
         title="Reagendar exame" confirmLabel="Reagendar"
         onConfirm={() => newDate
@@ -157,6 +180,13 @@ function ExamActions({ exam, onOpen }: { exam: Exam; onOpen: (kind: DialogKind) 
           <Button size="sm" variant="outline" onClick={() => onOpen('reschedule')}><CalendarClock aria-hidden="true" />Reagendar</Button>
         </>
       )}
+      {exam.status === 'COMPLETED' && (exam.asoId
+        ? (
+          <Button asChild size="sm" variant="outline">
+            <Link to={`/asos/${exam.asoId}`}><FileCheck2 aria-hidden="true" />Ver ASO</Link>
+          </Button>
+        )
+        : <Button size="sm" onClick={() => onOpen('aso')}><FilePlus2 aria-hidden="true" />Emitir ASO</Button>)}
       {(exam.status === 'SCHEDULED' || exam.status === 'RESULT_PENDING') && (
         <Button size="sm" variant="outline" onClick={() => onOpen('cancel')}><Ban aria-hidden="true" />Cancelar</Button>
       )}

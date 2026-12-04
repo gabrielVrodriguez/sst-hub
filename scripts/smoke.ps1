@@ -6,7 +6,8 @@
     Checks that backend health is 200/UP (waits up to 120 s for startup), that the clinic WSDL
     is published, that getExamResult returns the synthetic FIT result for CLN-1001, that a company
     and an employee can be registered and found, that an exam can be scheduled and performed, that
-    a slow clinic answers 503 without changing the exam, and that a FIT clinic result completes it.
+    a slow clinic answers 503 without changing the exam, that a FIT clinic result completes it, and
+    that its ASO is issued once with an integration event.
     Safe to rerun.
 
 .EXAMPLE
@@ -138,5 +139,17 @@ if ($result.outcome -ne 'COMPLETED' -or $result.exam.status -ne 'COMPLETED' -or 
     Fail "exam not completed with a FIT result (outcome $($result.outcome))"
 }
 Pass 'clinic result FIT recorded and the exam completed'
+
+# 7. ASO: issuing it for the completed exam records an ASO_ISSUED event; a second issuance is refused.
+$aso = Invoke-RestMethod -Uri "$examUrl/aso" -Method Post -TimeoutSec 15
+if ($aso.conclusion -ne 'FIT' -or $aso.event.eventType -ne 'ASO_ISSUED') { Fail "unexpected ASO (conclusion $($aso.conclusion))" }
+$status = 0
+try {
+    Invoke-WebRequest -Uri "$examUrl/aso" -Method Post -UseBasicParsing -TimeoutSec 15 | Out-Null
+} catch [System.Net.WebException] {
+    $status = [int]$_.Exception.Response.StatusCode
+}
+if ($status -ne 409) { Fail "second ASO issuance returned HTTP $status" }
+Pass 'ASO issued with its ASO_ISSUED event; a second issuance is refused (409)'
 
 Write-Host 'Smoke test passed.'

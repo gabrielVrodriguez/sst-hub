@@ -6,7 +6,8 @@
 # Checks: backend health is 200/UP (waits up to 120 s for startup), the clinic WSDL is
 # published, getExamResult returns the synthetic FIT result for CLN-1001, a company and an
 # employee can be registered and found, an exam can be scheduled and performed, a slow clinic
-# answers 503 without changing the exam, and a FIT clinic result completes it. Safe to rerun.
+# answers 503 without changing the exam, a FIT clinic result completes it, and its ASO is issued
+# once with an integration event. Safe to rerun.
 set -eu
 
 BASE_URL="${1:-http://localhost:8080}"
@@ -94,5 +95,13 @@ RESULT="$(curl -fs -X POST "$API/exams/$PENDING_ID/request-result" -H "$JSON" -d
 echo "$RESULT" | grep -q '"status":"COMPLETED"' || fail "exam not completed: $RESULT"
 echo "$RESULT" | grep -q '"conclusion":"FIT"' || fail "result conclusion is not FIT: $RESULT"
 pass "clinic result FIT recorded and the exam completed"
+
+# 7. ASO: issuing it for the completed exam records an ASO_ISSUED event; a second issuance is refused.
+ASO="$(curl -fs -X POST "$API/exams/$PENDING_ID/aso")" || fail "issuing the ASO failed"
+echo "$ASO" | grep -q '"conclusion":"FIT"' || fail "ASO conclusion is not FIT: $ASO"
+echo "$ASO" | grep -q '"eventType":"ASO_ISSUED"' || fail "ASO has no integration event: $ASO"
+code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$API/exams/$PENDING_ID/aso")
+[ "$code" = "409" ] || fail "second ASO issuance returned HTTP $code"
+pass "ASO issued with its ASO_ISSUED event; a second issuance is refused (409)"
 
 echo "Smoke test passed."

@@ -3,10 +3,13 @@ package com.ssthub.adapters.inbound.rest.exam;
 import com.ssthub.adapters.inbound.rest.PageResponse;
 import com.ssthub.adapters.inbound.rest.QueryParamsAccess;
 import com.ssthub.adapters.inbound.rest.RestApplication;
+import com.ssthub.adapters.inbound.rest.aso.AsoResponse;
 import com.ssthub.adapters.inbound.rest.validation.RequestValidator;
+import com.ssthub.application.aso.AsoDetails;
+import com.ssthub.application.aso.AsoService;
 import com.ssthub.application.exam.ExamDetails;
-import com.ssthub.application.exam.ExamSearchCriteria;
 import com.ssthub.application.exam.ExamResultService;
+import com.ssthub.application.exam.ExamSearchCriteria;
 import com.ssthub.application.exam.ExamService;
 import com.ssthub.application.exam.ScheduleExamCommand;
 import com.ssthub.domain.exam.ExamStatus;
@@ -40,6 +43,7 @@ public class ExamResource {
 
     private ExamService exams;
     private ExamResultService results;
+    private AsoService asos;
     private RequestValidator validator;
 
     /** Required by CDI proxying and RESTEasy resource validation; CDI uses the {@code @Inject} constructor. */
@@ -47,9 +51,10 @@ public class ExamResource {
     }
 
     @Inject
-    public ExamResource(ExamService exams, ExamResultService results, RequestValidator validator) {
+    public ExamResource(ExamService exams, ExamResultService results, AsoService asos, RequestValidator validator) {
         this.exams = exams;
         this.results = results;
+        this.asos = asos;
         this.validator = validator;
     }
 
@@ -115,6 +120,20 @@ public class ExamResource {
     public ResultRequestResponse requestResult(@PathParam("id") Long id, ExamActionRequest request) {
         validator.validate(request);
         return ResultRequestResponse.from(results.requestResult(id, request.getVersion()));
+    }
+
+    /**
+     * Issues the ASO of a completed exam (201, Location {@code /api/asos/{asoId}}). The request has
+     * no body, so any content type is accepted.
+     */
+    @POST
+    @Path("{id}/aso")
+    @Consumes(MediaType.WILDCARD)
+    public Response issueAso(@PathParam("id") Long id, @Context UriInfo uriInfo) {
+        AsoDetails details = asos.issue(id);
+        return Response.created(uriInfo.getBaseUriBuilder().path("asos").path(String.valueOf(details.getAso().getId())).build())
+                .entity(AsoResponse.from(details))
+                .build();
     }
 
     @PUT

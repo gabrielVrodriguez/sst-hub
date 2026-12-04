@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 
 import { AppShell } from '@/components/layout/AppShell'
+import { AsoDetailPage } from '@/features/asos/AsoDetailPage'
+import { AsosPage } from '@/features/asos/AsosPage'
 import { CompaniesPage } from '@/features/companies/CompaniesPage'
 import { CompanyDetailPage } from '@/features/companies/CompanyDetailPage'
 import { NewCompanyPage } from '@/features/companies/NewCompanyPage'
@@ -27,6 +29,8 @@ export default function App() {
         <Route path="/exames" element={<ExamsPage />} />
         <Route path="/exames/novo" element={<ScheduleExamPage />} />
         <Route path="/exames/:id" element={<ExamDetailPage />} />
+        <Route path="/asos" element={<AsosPage />} />
+        <Route path="/asos/:id" element={<AsoDetailPage />} />
         <Route path="/status" element={<SystemStatusPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

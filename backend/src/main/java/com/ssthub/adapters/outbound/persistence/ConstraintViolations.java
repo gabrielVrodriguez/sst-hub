@@ -33,6 +33,8 @@ final class ConstraintViolations {
                 new ConflictException("examType", "Este funcionário já tem um exame deste tipo em aberto."));
         BY_CONSTRAINT.put("uk_exam_clinic_reference",
                 new ConflictException("clinicReference", "Este protocolo da clínica já está em uso em outro exame."));
+        BY_CONSTRAINT.put("uk_aso_exam",
+                new ConflictException("examId", "Este exame já tem um ASO emitido."));
     }
 
     private ConstraintViolations() {

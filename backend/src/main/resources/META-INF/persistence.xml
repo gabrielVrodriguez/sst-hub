@@ -17,6 +17,8 @@
         <class>com.ssthub.adapters.outbound.persistence.ExamStatusHistoryEntity</class>
         <class>com.ssthub.adapters.outbound.persistence.ExamResultEntity</class>
         <class>com.ssthub.adapters.outbound.persistence.ClinicRequestLogEntity</class>
+        <class>com.ssthub.adapters.outbound.persistence.AsoEntity</class>
+        <class>com.ssthub.adapters.outbound.persistence.OutboxEventEntity</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
         <properties>
             <property name="hibernate.hbm2ddl.auto" value="validate"/>

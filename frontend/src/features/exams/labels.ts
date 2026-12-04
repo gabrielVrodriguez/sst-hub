@@ -6,6 +6,7 @@ export type ProfessionalConclusion = 'FIT' | 'UNFIT'
 export type ClinicRequestOutcome = 'COMPLETED' | 'PENDING' | 'NOT_FOUND' | 'UNAVAILABLE' | 'INVALID_RESPONSE'
 
 export const EXAM_TYPES: ExamType[] = ['ADMISSION', 'PERIODIC', 'RETURN_TO_WORK', 'RISK_CHANGE', 'DISMISSAL']
+export const CONCLUSIONS: ProfessionalConclusion[] = ['FIT', 'UNFIT']
 export const EXAM_STATUSES: ExamStatus[] = ['SCHEDULED', 'RESULT_PENDING', 'COMPLETED', 'CANCELLED']
 
 export const EXAM_TYPE_LABELS: Record<ExamType, string> = {

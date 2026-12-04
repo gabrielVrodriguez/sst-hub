@@ -44,6 +44,8 @@ export interface Exam extends ExamListItem {
   version: number
   cancellationReason?: string
   result?: ExamResult
+  /** The exam's ASO, once issued. */
+  asoId?: number
   history: ExamHistoryEntry[]
   /** Most recent first (up to 10). */
   clinicRequests: ClinicRequest[]

@@ -102,6 +102,14 @@ public class JpaExamRepository implements ExamRepository {
     }
 
     @Override
+    public Optional<Long> findAsoId(Long examId) {
+        List<Long> ids = entityManager.createQuery("select a.id from AsoEntity a where a.examId = :examId", Long.class)
+                .setParameter("examId", examId)
+                .getResultList();
+        return ids.isEmpty() ? Optional.empty() : Optional.of(ids.get(0));
+    }
+
+    @Override
     public boolean existsOpenExam(Long employeeId, ExamType type) {
         return entityManager.createQuery("select count(x) from ExamEntity x where x.employee.id = :employeeId"
                         + " and x.examType = :type and x.status in :open", Long.class)
