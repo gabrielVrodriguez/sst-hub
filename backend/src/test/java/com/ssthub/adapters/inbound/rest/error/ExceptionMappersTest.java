@@ -88,6 +88,24 @@ class ExceptionMappersTest {
     }
 
     @Test
+    @DisplayName("clinic failures: 422 not found, 503 unavailable, 502 invalid response")
+    void clinicFailures() {
+        ClinicIntegrationExceptionMapper mapper = new ClinicIntegrationExceptionMapper();
+
+        Response notFound = mapper.toResponse(new com.ssthub.application.exam.ClinicReferenceNotFoundException());
+        Response unavailable = mapper.toResponse(new com.ssthub.application.exam.ClinicUnavailableException("SocketTimeoutException"));
+        Response invalid = mapper.toResponse(new com.ssthub.application.exam.ClinicInvalidResponseException("sem conclusão"));
+
+        assertEquals(422, notFound.getStatus());
+        assertEquals("CLINIC_REFERENCE_NOT_FOUND", body(notFound).getCode());
+        assertEquals(503, unavailable.getStatus());
+        assertEquals("CLINIC_UNAVAILABLE", body(unavailable).getCode());
+        assertFalse(body(unavailable).getMessage().contains("SocketTimeoutException"));
+        assertEquals(502, invalid.getStatus());
+        assertEquals("CLINIC_INVALID_RESPONSE", body(invalid).getCode());
+    }
+
+    @Test
     @DisplayName("unreadable body: 400 MALFORMED_REQUEST, both as ProcessingException and as BadRequestException")
     void malformedRequest() {
         Response processing = new ProcessingExceptionMapper().toResponse(new ProcessingException(new JsonbException("bad")));

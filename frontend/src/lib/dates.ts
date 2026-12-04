@@ -18,3 +18,10 @@ export function addYears(isoDate: string, years: number): string {
   const [year, month, day] = isoDate.split('-')
   return `${Number(year) + years}-${month}-${day}`
 }
+
+const seconds = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+
+/** A duration in milliseconds: "41 ms" below one second, "2,0 s" above. */
+export function formatDuration(ms: number): string {
+  return ms < 1000 ? `${ms} ms` : `${seconds.format(ms / 1000)} s`
+}

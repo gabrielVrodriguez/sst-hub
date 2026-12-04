@@ -29,6 +29,7 @@ class ClinicSoapClientFactoryTest {
         assertEquals(ClinicSoapClientFactory.READ_TIMEOUT_MILLIS, context.get("javax.xml.ws.client.receiveTimeout"));
         assertEquals(ClinicSoapClientFactory.CONNECT_TIMEOUT_MILLIS, context.get("com.sun.xml.ws.connect.timeout"));
         assertEquals(ClinicSoapClientFactory.READ_TIMEOUT_MILLIS, context.get("com.sun.xml.ws.request.timeout"));
+        assertEquals(ClinicSoapClientFactory.READ_TIMEOUT_MILLIS, context.get("com.sun.xml.internal.ws.request.timeout"));
     }
 
     @Test

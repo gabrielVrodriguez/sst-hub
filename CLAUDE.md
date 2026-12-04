@@ -72,6 +72,13 @@ openspec validate --strict                                 validate specs and ch
 ```
 
 See the README for troubleshooting.
+
+The mock clinic answers the fixed references `CLN-1001` (fit), `CLN-1002`
+(unfit) and `CLN-1003` (pending), and simulated references
+`SIM-<id>-FIT|UNFIT|PENDING|SLOW|INVALID` (`<id>`: 1–20 letters or digits;
+`SLOW` answers after 5 s, beyond the client's 2 s read timeout; `INVALID`
+omits the conclusion). Any other reference is unknown. Use a unique `<id>`
+per exam, because clinic references are unique.
 On Windows Git Bash, prefix `docker compose exec ... /opt/...` commands with
 `MSYS_NO_PATHCONV=1` so container paths are not rewritten.
 
@@ -110,7 +117,19 @@ On Windows Git Bash, prefix `docker compose exec ... /opt/...` commands with
     column and a unique index (no partial indexes in MySQL), and keep a
     service pre-check only for a precise message.
 13. Event processing must be idempotent.
-14. Do not add design patterns for decoration. Each abstraction must
+14. Never hold a database transaction across a remote call. The clinic
+    orchestration runs with `@Transactional(NOT_SUPPORTED)`, records the
+    outcome in its own transaction that re-checks the exam version, and
+    writes the clinic request log with `REQUIRES_NEW` so failed attempts
+    stay traceable. Transactional methods called from the same class are
+    not intercepted (CDI proxies), so each boundary lives in its own bean.
+15. External-system failures are translated at the adapter (anti-corruption
+    layer) into application exceptions: unknown reference 422
+    `CLINIC_REFERENCE_NOT_FOUND`, unavailable or timed out 503
+    `CLINIC_UNAVAILABLE`, malformed answer 502 `CLINIC_INVALID_RESPONSE`.
+    User messages never carry hosts, payloads or stack details; the
+    request log keeps a short technical summary without personal data.
+16. Do not add design patterns for decoration. Each abstraction must
     solve a real problem.
 
 ## Frontend rules

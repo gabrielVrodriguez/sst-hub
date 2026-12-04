@@ -4,7 +4,9 @@
 #   scripts/smoke.sh [base-url]        default base-url: http://localhost:8080
 #
 # Checks: backend health is 200/UP (waits up to 120 s for startup), the clinic WSDL is
-# published, and getExamResult returns the synthetic FIT result for CLN-1001.
+# published, getExamResult returns the synthetic FIT result for CLN-1001, a company and an
+# employee can be registered and found, an exam can be scheduled and performed, a slow clinic
+# answers 503 without changing the exam, and a FIT clinic result completes it. Safe to rerun.
 set -eu
 
 BASE_URL="${1:-http://localhost:8080}"
@@ -65,5 +67,32 @@ if [ -n "$EXAM_ID" ]; then
 fi
 curl -fs "$API/exams?employeeId=$EMPLOYEE_ID&type=PERIODIC&status=RESULT_PENDING" | grep -q '"totalItems":1'   || fail "periodic exam is not awaiting its result"
 pass "exam scheduled and registered as performed (awaiting result)"
+
+# 6. Clinic result: a slow clinic answers 503 and leaves the exam pending; a FIT result completes it.
+#    Simulated references are unique per run, so the script can run repeatedly.
+version_of() { sed -n 's/.*"version":\([0-9][0-9]*\).*/\1/p'; }
+PENDING_ID="$(curl -fs "$API/exams?employeeId=$EMPLOYEE_ID&type=PERIODIC&status=RESULT_PENDING" | sed -n 's/.*"id":\([0-9][0-9]*\).*/\1/p')"
+RUN_ID="$(date +%s)"
+set_reference() {
+  curl -fs -X PUT "$API/exams/$PENDING_ID/clinic-reference" -H "$JSON" -d "{\"version\":$1,\"clinicReference\":\"$2\"}" | version_of
+}
+VERSION="$(curl -fs "$API/exams/$PENDING_ID" | version_of)"
+VERSION="$(set_reference "$VERSION" "SIM-$RUN_ID-SLOW")"
+[ -n "$VERSION" ] || fail "setting the clinic reference failed"
+SLOW="$(curl -s -w '
+%{http_code}' -X POST "$API/exams/$PENDING_ID/request-result" -H "$JSON" -d "{\"version\":$VERSION}")"
+[ "$(echo "$SLOW" | tail -n 1)" = "503" ] || fail "slow clinic did not return 503: $SLOW"
+echo "$SLOW" | grep -q '"code":"CLINIC_UNAVAILABLE"' || fail "slow clinic error code: $SLOW"
+AFTER="$(curl -fs "$API/exams/$PENDING_ID")"
+echo "$AFTER" | grep -q '"status":"RESULT_PENDING"' || fail "exam changed after the clinic failure: $AFTER"
+[ "$(echo "$AFTER" | version_of)" = "$VERSION" ] || fail "exam version changed after the clinic failure"
+echo "$AFTER" | grep -q '"outcome":"UNAVAILABLE"' || fail "failed clinic request was not logged"
+pass "slow clinic returned 503 CLINIC_UNAVAILABLE and the exam stayed pending (attempt logged)"
+
+VERSION="$(set_reference "$VERSION" "SIM-$RUN_ID-FIT")"
+RESULT="$(curl -fs -X POST "$API/exams/$PENDING_ID/request-result" -H "$JSON" -d "{\"version\":$VERSION}")" || fail "requesting the result failed"
+echo "$RESULT" | grep -q '"status":"COMPLETED"' || fail "exam not completed: $RESULT"
+echo "$RESULT" | grep -q '"conclusion":"FIT"' || fail "result conclusion is not FIT: $RESULT"
+pass "clinic result FIT recorded and the exam completed"
 
 echo "Smoke test passed."

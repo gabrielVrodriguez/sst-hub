@@ -6,6 +6,7 @@ import com.ssthub.adapters.inbound.rest.RestApplication;
 import com.ssthub.adapters.inbound.rest.validation.RequestValidator;
 import com.ssthub.application.exam.ExamDetails;
 import com.ssthub.application.exam.ExamSearchCriteria;
+import com.ssthub.application.exam.ExamResultService;
 import com.ssthub.application.exam.ExamService;
 import com.ssthub.application.exam.ScheduleExamCommand;
 import com.ssthub.domain.exam.ExamStatus;
@@ -38,6 +39,7 @@ import javax.ws.rs.core.UriInfo;
 public class ExamResource {
 
     private ExamService exams;
+    private ExamResultService results;
     private RequestValidator validator;
 
     /** Required by CDI proxying and RESTEasy resource validation; CDI uses the {@code @Inject} constructor. */
@@ -45,8 +47,9 @@ public class ExamResource {
     }
 
     @Inject
-    public ExamResource(ExamService exams, RequestValidator validator) {
+    public ExamResource(ExamService exams, ExamResultService results, RequestValidator validator) {
         this.exams = exams;
+        this.results = results;
         this.validator = validator;
     }
 
@@ -101,6 +104,17 @@ public class ExamResource {
     public ExamResponse cancel(@PathParam("id") Long id, ExamActionRequest request) {
         validator.validate(request, Default.class, ExamActionRequest.Cancel.class);
         return ExamResponse.from(exams.cancel(id, request.getVersion(), request.getReason()));
+    }
+
+    /**
+     * Asks the clinic for the result. 200 with outcome COMPLETED (exam completed) or PENDING (not
+     * released yet); integration failures are 422/503/502 and never change the exam.
+     */
+    @POST
+    @Path("{id}/request-result")
+    public ResultRequestResponse requestResult(@PathParam("id") Long id, ExamActionRequest request) {
+        validator.validate(request);
+        return ResultRequestResponse.from(results.requestResult(id, request.getVersion()));
     }
 
     @PUT

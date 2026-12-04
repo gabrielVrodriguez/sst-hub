@@ -2,6 +2,8 @@
 
 export type ExamType = 'ADMISSION' | 'PERIODIC' | 'RETURN_TO_WORK' | 'RISK_CHANGE' | 'DISMISSAL'
 export type ExamStatus = 'SCHEDULED' | 'RESULT_PENDING' | 'COMPLETED' | 'CANCELLED'
+export type ProfessionalConclusion = 'FIT' | 'UNFIT'
+export type ClinicRequestOutcome = 'COMPLETED' | 'PENDING' | 'NOT_FOUND' | 'UNAVAILABLE' | 'INVALID_RESPONSE'
 
 export const EXAM_TYPES: ExamType[] = ['ADMISSION', 'PERIODIC', 'RETURN_TO_WORK', 'RISK_CHANGE', 'DISMISSAL']
 export const EXAM_STATUSES: ExamStatus[] = ['SCHEDULED', 'RESULT_PENDING', 'COMPLETED', 'CANCELLED']
@@ -19,6 +21,19 @@ export const EXAM_STATUS_LABELS: Record<ExamStatus, string> = {
   RESULT_PENDING: 'Aguardando resultado',
   COMPLETED: 'Concluído',
   CANCELLED: 'Cancelado',
+}
+
+export const CONCLUSION_LABELS: Record<ProfessionalConclusion, string> = {
+  FIT: 'Apto',
+  UNFIT: 'Inapto',
+}
+
+export const CLINIC_OUTCOME_LABELS: Record<ClinicRequestOutcome, string> = {
+  COMPLETED: 'Resultado recebido',
+  PENDING: 'Resultado pendente',
+  NOT_FOUND: 'Protocolo não encontrado',
+  UNAVAILABLE: 'Clínica indisponível',
+  INVALID_RESPONSE: 'Resposta inválida',
 }
 
 /** Page titles: "Exame periódico", but "Exame de retorno ao trabalho". */
