@@ -2,35 +2,10 @@
 
 export const API_BASE = '/sst-hub-backend/api'
 
-export interface FieldError {
-  field: string
-  message: string
-}
-
-interface ErrorBody {
-  code?: string
-  message?: string
-  fieldErrors?: FieldError[]
-}
-
-export class ApiError extends Error {
-  readonly status: number
-  readonly code: string
-  readonly fieldErrors: FieldError[]
-
-  constructor(status: number, code: string, message: string, fieldErrors: FieldError[] = []) {
-    super(message)
-    this.name = 'ApiError'
-    this.status = status
-    this.code = code
-    this.fieldErrors = fieldErrors
-  }
-
-  /** First message for a field, if the API reported one. */
-  messageFor(field: string): string | undefined {
-    return this.fieldErrors.find((error) => error.field === field)?.message
-  }
-}
+export { ApiError, type FieldError } from './errors'
+import { ApiError, type ErrorBody } from './errors'
+import { demoRequest } from '@/demo/demo-api'
+import { isDemoActive } from '@/demo/demo-mode'
 
 export interface PageResponse<T> {
   items: T[]
@@ -41,6 +16,8 @@ export interface PageResponse<T> {
 }
 
 export async function apiRequest<T>(path: string, init: { method?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
+  // Demo mode answers from synthetic in-browser data and never calls the backend.
+  if (isDemoActive()) return demoRequest<T>(init.method ?? 'GET', path)
   let response: Response
   try {
     response = await fetch(API_BASE + path, {

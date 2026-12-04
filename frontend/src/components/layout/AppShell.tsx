@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
+import { DemoBanner } from '@/demo/DemoBanner'
 import { AppSidebar } from './AppSidebar'
 import { BrandMark } from './BrandMark'
 
@@ -8,7 +9,7 @@ import { BrandMark } from './BrandMark'
  * Persistent application shell: side navigation (icon rail when collapsed, a drawer below 768px)
  * and the page content. There is no top bar on desktop; phones get a minimal one to open the drawer.
  */
-export function AppShell({ children, banner }: { children: ReactNode; banner?: ReactNode }) {
+export function AppShell({ children }: { children: ReactNode }) {
   return (
     <SidebarProvider>
       <AppSidebar />
@@ -18,7 +19,7 @@ export function AppShell({ children, banner }: { children: ReactNode; banner?: R
           <BrandMark className="size-6" />
           <span className="text-sm font-semibold">SST Hub</span>
         </header>
-        {banner}
+        <DemoBanner />
         <main className="flex-1 px-4 py-5 md:px-6">{children}</main>
       </SidebarInset>
     </SidebarProvider>

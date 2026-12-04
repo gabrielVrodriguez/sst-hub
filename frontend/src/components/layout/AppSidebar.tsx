@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/sidebar'
 import { isActiveSection, navigationItems } from './navigation'
 import { SidebarBrandToggle } from './SidebarBrandToggle'
+import { DemoMenuItem } from './DemoMenuItem'
 import { ThemeMenu } from './ThemeMenu'
 
 const INTERACTIVE = 'a, button, input, select, textarea, [role="menuitem"], [role="menu"]'
@@ -64,6 +65,9 @@ export function AppSidebar() {
       </SidebarContent>
       <SidebarFooter>
         <SidebarMenu>
+          <SidebarMenuItem>
+            <DemoMenuItem />
+          </SidebarMenuItem>
           <SidebarMenuItem>
             <ThemeMenu />
           </SidebarMenuItem>
