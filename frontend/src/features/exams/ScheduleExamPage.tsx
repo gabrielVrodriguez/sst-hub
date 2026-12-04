@@ -7,7 +7,8 @@ import { z } from 'zod'
 
 import { examsApi } from '@/api/exams'
 import { FormField } from '@/components/form/FormField'
-import { NativeSelect } from '@/components/form/NativeSelect'
+import { SelectField } from '@/components/form/SelectField'
+import { DatePicker } from '@/components/form/DatePicker'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { SectionPanel } from '@/components/layout/SectionPanel'
 import { Button } from '@/components/ui/button'
@@ -67,13 +68,15 @@ export function ScheduleExamPage() {
                 render={({ field }) => <EmployeeCombobox id="employeeId" value={field.value} onChange={field.onChange} invalid={!!errors.employeeId} />} />
             </FormField>
             <FormField id="examType" label="Tipo de exame" required error={errors.examType?.message}>
-              <NativeSelect id="examType" aria-invalid={!!errors.examType} defaultValue="" {...register('examType')}>
-                <option value="" disabled>Selecione o tipo</option>
-                {EXAM_TYPES.map((value) => <option key={value} value={value}>{EXAM_TYPE_LABELS[value]}</option>)}
-              </NativeSelect>
+              <Controller control={control} name="examType"
+                render={({ field }) => (
+                  <SelectField id="examType" value={field.value ?? ''} onValueChange={field.onChange} invalid={!!errors.examType}
+                    placeholder="Selecione o tipo" options={EXAM_TYPES.map((value) => ({ value, label: EXAM_TYPE_LABELS[value] }))} />
+                )} />
             </FormField>
             <FormField id="scheduledDate" label="Data do exame" required error={errors.scheduledDate?.message}>
-              <Input id="scheduledDate" type="date" min={todayIso()} aria-invalid={!!errors.scheduledDate} {...register('scheduledDate')} />
+              <Controller control={control} name="scheduledDate"
+                render={({ field }) => <DatePicker id="scheduledDate" value={field.value} onChange={field.onChange} min={todayIso()} invalid={!!errors.scheduledDate} />} />
             </FormField>
             <FormField id="clinicReference" label="Protocolo da clínica" error={errors.clinicReference?.message}
               description="Número do atendimento na clínica; usado para buscar o resultado.">

@@ -35,7 +35,9 @@ docker compose --profile seed run --rm seed     # optional: synthetic data throu
 ```
 
 Open **<http://localhost:3000>**: the *Visão geral* page shows the seeded companies, employees,
-exams in every status, ASOs and delivered integration events.
+exams in every status, ASOs and delivered integration events. Without the seed, the system starts
+empty; *Ver demonstração* (sidebar footer) shows a read-only synthetic dataset entirely in the
+browser, with a banner and one click to leave it.
 
 | URL | Description |
 |---|---|
@@ -65,7 +67,7 @@ flowchart LR
 | Clinic integration | WSDL-first SOAP client behind a port; the SOAP call runs **outside the database transaction**; failures (unknown reference, timeout, malformed answer) map to 422 / 503 / 502 and are logged per exam |
 | ASO | Issued only for completed exams, **one per exam** (unique constraint), an immutable snapshot of what it attests |
 | Integration | **Transactional Outbox**, EJB-timer dispatcher with `FOR UPDATE SKIP LOCKED` claiming, lease and fencing, 5 attempts with exponential backoff, observable `FAILED` with manual retry, **idempotent receiver** |
-| Console | React + shadcn/ui, pt-BR, usable from 375 px, statuses always with text and icon |
+| Console | React + shadcn/ui, pt-BR, light and dark themes, usable from 375 px, statuses always with text and icon, and a read-only **demo mode** with synthetic data (no backend writes) |
 
 ## Architecture
 

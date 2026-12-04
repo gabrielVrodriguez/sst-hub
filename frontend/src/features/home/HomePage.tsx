@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Activity, Building2, FileCheck2, Users } from 'lucide-react'
+import { Activity, Building2, FileCheck2, FlaskConical, Plus, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -15,6 +15,7 @@ import { ConclusionBadge } from '@/components/status/ConclusionBadge'
 import { EventStatusBadge } from '@/components/status/EventStatusBadge'
 import { ExamStatusBadge } from '@/components/status/ExamStatusBadge'
 import { Button } from '@/components/ui/button'
+import { useDemoMode } from '@/demo/demo-context'
 import { CONCLUSIONS, CONCLUSION_LABELS, EXAM_STATUSES, EXAM_STATUS_LABELS, type ExamStatus, type ProfessionalConclusion } from '@/features/exams/labels'
 import { OUTBOX_STATUSES, OUTBOX_STATUS_LABELS } from '@/features/outbox/labels'
 
@@ -54,6 +55,8 @@ async function loadOverview(signal?: AbortSignal): Promise<Overview> {
 export function HomePage() {
   const query = useQuery({ queryKey: ['overview'], queryFn: ({ signal }) => loadOverview(signal), refetchInterval: REFRESH_MS })
   const data = query.data
+  const demo = useDemoMode()
+  const empty = !demo.active && data?.companies === 0
 
   return (
     <>
@@ -68,6 +71,16 @@ export function HomePage() {
         }
       />
       {query.isError && <ErrorState title="Não foi possível carregar a visão geral" message={query.error.message} onRetry={() => void query.refetch()} />}
+      {empty && (
+        <div className="mb-4">
+          <SectionPanel title="Comece por aqui" description="O sistema ainda não tem dados. Cadastre a primeira empresa ou explore uma demonstração com dados fictícios.">
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <Button asChild size="sm"><Link to="/empresas/nova"><Plus aria-hidden="true" />Cadastrar empresa</Link></Button>
+              <Button size="sm" variant="outline" onClick={demo.enter}><FlaskConical aria-hidden="true" />Ver demonstração</Button>
+            </div>
+          </SectionPanel>
+        </div>
+      )}
       <div className="grid gap-4 lg:grid-cols-2">
         <SectionPanel title="Cadastros">
           <ul className="grid grid-cols-2 gap-2" aria-label="Cadastros">

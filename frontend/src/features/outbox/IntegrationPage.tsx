@@ -11,7 +11,7 @@ import { PaginationBar } from '@/components/data/PaginationBar'
 import { ActionDialog } from '@/components/feedback/ActionDialog'
 import { EmptyState } from '@/components/feedback/EmptyState'
 import { ErrorState } from '@/components/feedback/ErrorState'
-import { NativeSelect } from '@/components/form/NativeSelect'
+import { SelectField } from '@/components/form/SelectField'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { SectionPanel } from '@/components/layout/SectionPanel'
 import { EventStatusBadge } from '@/components/status/EventStatusBadge'
@@ -81,11 +81,9 @@ export function IntegrationPage() {
       </div>
 
       <div className="mt-6 mb-3 flex flex-wrap items-center gap-2">
-        <NativeSelect aria-label="Filtrar por status" className="w-full sm:w-56" value={status ?? ''}
-          onChange={(event) => filter((event.target.value || undefined) as OutboxEventStatus | undefined)}>
-          <option value="">Todos os status</option>
-          {OUTBOX_STATUSES.map((value) => <option key={value} value={value}>{OUTBOX_STATUS_LABELS[value]}</option>)}
-        </NativeSelect>
+        <SelectField aria-label="Filtrar por status" className="w-full sm:w-56" value={status ?? ''}
+          onValueChange={(value) => filter((value || undefined) as OutboxEventStatus | undefined)}
+          emptyLabel="Todos os status" options={OUTBOX_STATUSES.map((value) => ({ value, label: OUTBOX_STATUS_LABELS[value] }))} />
         {status && (
           <Button variant="ghost" size="sm" onClick={() => filter(undefined)}><X aria-hidden="true" />Limpar filtro</Button>
         )}
@@ -193,10 +191,9 @@ function TargetPanel() {
         <div className="space-y-3 text-sm">
           <div className="space-y-1.5">
             <Label htmlFor="targetMode">Modo de simulação</Label>
-            <NativeSelect id="targetMode" value={target.data.mode} disabled={saving} aria-describedby="targetModeHint"
-              onChange={(event) => void change(event.target.value as TargetMode)}>
-              {TARGET_MODES.map((mode) => <option key={mode} value={mode}>{TARGET_MODE_LABELS[mode]}</option>)}
-            </NativeSelect>
+            <SelectField id="targetMode" value={target.data.mode} disabled={saving} aria-describedby="targetModeHint"
+              onValueChange={(value) => void change(value as TargetMode)}
+              options={TARGET_MODES.map((mode) => ({ value: mode, label: TARGET_MODE_LABELS[mode] }))} />
             <p id="targetModeHint" className="text-muted-foreground">{TARGET_MODE_HINTS[target.data.mode]}</p>
           </div>
           <dl className="grid grid-cols-2 gap-3">

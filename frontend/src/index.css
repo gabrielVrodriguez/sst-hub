@@ -3,6 +3,9 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 
+/* Dark mode follows the `dark` class on <html> (set by the ThemeProvider: system, light or dark). */
+@custom-variant dark (&:is(.dark *));
+
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: 'Geist Variable', sans-serif;
@@ -96,6 +99,50 @@
     --sidebar-accent-foreground: #0f6248;
     --sidebar-border: #dce4de;
     --sidebar-ring: #147a59;
+}
+
+/*
+ * Dark theme: the same identity on dark green-grey surfaces. Status colors keep white text
+ * (badges) and stay readable as text on the dark surfaces.
+ */
+.dark {
+    color-scheme: dark;
+    --background: #0e1411;
+    --foreground: #e3eae6;
+    --card: #151d19;
+    --card-foreground: #e3eae6;
+    --popover: #18221d;
+    --popover-foreground: #e3eae6;
+    --primary: #1d8a62;
+    --primary-hover: #23a374;
+    --primary-foreground: #ffffff;
+    --secondary: #1d2722;
+    --secondary-foreground: #e3eae6;
+    --muted: #1a231f;
+    --muted-foreground: #9aaaa1;
+    --accent: #1b3329;
+    --accent-foreground: #a6e3c8;
+    --destructive: #d14f4f;
+    --success: #23875c;
+    --success-foreground: #ffffff;
+    --warning: #a8701c;
+    --warning-foreground: #ffffff;
+    --border: #2a3731;
+    --input: #33423a;
+    --ring: #3fbf8f;
+    --chart-1: #3fbf8f;
+    --chart-2: #23875c;
+    --chart-3: #d39a3c;
+    --chart-4: #9aaaa1;
+    --chart-5: #d14f4f;
+    --sidebar: #121915;
+    --sidebar-foreground: #e3eae6;
+    --sidebar-primary: #1d8a62;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #1b3329;
+    --sidebar-accent-foreground: #a6e3c8;
+    --sidebar-border: #2a3731;
+    --sidebar-ring: #3fbf8f;
 }
 
 @layer base {

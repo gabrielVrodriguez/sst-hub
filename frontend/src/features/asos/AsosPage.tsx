@@ -7,7 +7,7 @@ import { DataTable } from '@/components/data/DataTable'
 import { PaginationBar } from '@/components/data/PaginationBar'
 import { EmptyState } from '@/components/feedback/EmptyState'
 import { ErrorState } from '@/components/feedback/ErrorState'
-import { NativeSelect } from '@/components/form/NativeSelect'
+import { SelectField } from '@/components/form/SelectField'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ConclusionBadge } from '@/components/status/ConclusionBadge'
 import { Button } from '@/components/ui/button'
@@ -51,10 +51,8 @@ export function AsosPage() {
       <div className="mb-4 grid gap-2 md:grid-cols-[minmax(0,18rem)_minmax(0,12rem)_auto] md:items-center">
         <CompanyCombobox id="companyFilter" value={companyId} placeholder="Todas as empresas"
           onChange={(id) => update({ empresa: id ? String(id) : undefined })} />
-        <NativeSelect aria-label="Filtrar por conclusão" value={conclusion ?? ''} onChange={(event) => update({ conclusao: event.target.value || undefined })}>
-          <option value="">Todas as conclusões</option>
-          {CONCLUSIONS.map((value) => <option key={value} value={value}>{CONCLUSION_LABELS[value]}</option>)}
-        </NativeSelect>
+        <SelectField aria-label="Filtrar por conclusão" value={conclusion ?? ''} onValueChange={(value) => update({ conclusao: value || undefined })}
+          emptyLabel="Todas as conclusões" options={CONCLUSIONS.map((value) => ({ value, label: CONCLUSION_LABELS[value] }))} />
         {hasFilter && (
           <Button variant="ghost" size="sm" className="justify-self-start" onClick={() => setParams({})}>
             <X aria-hidden="true" />
