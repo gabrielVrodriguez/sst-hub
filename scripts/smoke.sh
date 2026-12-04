@@ -7,7 +7,8 @@
 # published, getExamResult returns the synthetic FIT result for CLN-1001, a company and an
 # employee can be registered and found, an exam can be scheduled and performed, a slow clinic
 # answers 503 without changing the exam, a FIT clinic result completes it, and its ASO is issued
-# once with an integration event. Safe to rerun.
+# once with an integration event that the outbox dispatcher delivers (target set to NORMAL).
+# Safe to rerun.
 set -eu
 
 BASE_URL="${1:-http://localhost:8080}"
@@ -103,5 +104,17 @@ echo "$ASO" | grep -q '"eventType":"ASO_ISSUED"' || fail "ASO has no integration
 code=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$API/exams/$PENDING_ID/aso")
 [ "$code" = "409" ] || fail "second ASO issuance returned HTTP $code"
 pass "ASO issued with its ASO_ISSUED event; a second issuance is refused (409)"
+
+# 8. Outbox: with the simulated target available, the dispatcher delivers the event (up to 30 s).
+curl -fs -o /dev/null -X PUT "$API/outbox/target" -H "$JSON" -d '{"mode":"NORMAL"}' || fail "setting the target mode failed"
+ASO_ID="$(echo "$ASO" | sed -n 's/.*[{,]"id":\([0-9][0-9]*\).*/\1/p')"
+[ -n "$ASO_ID" ] || fail "ASO id not found: $ASO"
+attempt=0
+until curl -fs "$API/asos/$ASO_ID" | grep -q '"status":"PROCESSED"'; do
+  attempt=$((attempt + 1))
+  [ "$attempt" -ge 30 ] && fail "ASO event not processed within 30 s: $(curl -s "$API/asos/$ASO_ID")"
+  sleep 1
+done
+pass "ASO_ISSUED event delivered by the outbox dispatcher (PROCESSED)"
 
 echo "Smoke test passed."

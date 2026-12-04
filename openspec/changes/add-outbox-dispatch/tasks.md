@@ -19,7 +19,7 @@ Branch: `feature/outbox-dispatch` (from `feature/aso-issuance`, which it depends
 ## 4. REST API
 
 - [x] 4.1 Add `GET /api/outbox`, `GET /api/outbox/summary`, `POST /api/outbox/{eventId}/retry`, `GET`/`PUT /api/outbox/target` and the next attempt in the ASO event; verify with unit tests and an API script (UNAVAILABLE retries to FAILED, manual retry to PROCESSED, ACK_LOST with one duplicate, retry of a processed event rejected)
-- [ ] 4.2 Extend both smoke scripts (the ASO event reaches `PROCESSED`); verify both pass twice
+- [x] 4.2 Extend both smoke scripts (the ASO event reaches `PROCESSED`); verify both pass twice
 
 ## 5. Web console
 
