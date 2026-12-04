@@ -1,4 +1,4 @@
-import { Activity, Building2, ClipboardList, FileCheck2, LayoutDashboard, Users, type LucideIcon } from 'lucide-react'
+import { Activity, ArrowLeftRight, Building2, ClipboardList, FileCheck2, LayoutDashboard, Users, type LucideIcon } from 'lucide-react'
 
 export interface NavigationItem {
   label: string
@@ -13,6 +13,7 @@ export const navigationItems: NavigationItem[] = [
   { label: 'Funcionários', to: '/funcionarios', icon: Users },
   { label: 'Exames', to: '/exames', icon: ClipboardList },
   { label: 'ASOs', to: '/asos', icon: FileCheck2 },
+  { label: 'Integração', to: '/integracao', icon: ArrowLeftRight },
   { label: 'Status do sistema', to: '/status', icon: Activity },
 ]
 

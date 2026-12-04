@@ -23,7 +23,7 @@ Branch: `feature/outbox-dispatch` (from `feature/aso-issuance`, which it depends
 
 ## 5. Web console
 
-- [ ] 5.1 Add the Integração page (summary, target mode and counters, event list with retry) with navigation, and live event status on the ASO page; verify with Vitest tests and through the console at 1366px and 375px
+- [x] 5.1 Add the Integração page (summary, target mode and counters, event list with retry) with navigation, and live event status on the ASO page; verify with Vitest tests and through the console at 1366px and 375px
 
 ## 6. Integration and documentation
 

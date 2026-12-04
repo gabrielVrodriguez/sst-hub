@@ -11,6 +11,7 @@ export interface AsoEvent {
   lastError?: string
   /** ISO-8601 UTC instant */
   createdAt: string
+  nextAttemptAt?: string
   processedAt?: string
 }
 

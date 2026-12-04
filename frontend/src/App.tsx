@@ -13,6 +13,7 @@ import { ExamDetailPage } from '@/features/exams/ExamDetailPage'
 import { ExamsPage } from '@/features/exams/ExamsPage'
 import { ScheduleExamPage } from '@/features/exams/ScheduleExamPage'
 import { HomePage } from '@/features/home/HomePage'
+import { IntegrationPage } from '@/features/outbox/IntegrationPage'
 import { SystemStatusPage } from '@/features/system-status/SystemStatusPage'
 
 export default function App() {
@@ -31,6 +32,7 @@ export default function App() {
         <Route path="/exames/:id" element={<ExamDetailPage />} />
         <Route path="/asos" element={<AsosPage />} />
         <Route path="/asos/:id" element={<AsoDetailPage />} />
+        <Route path="/integracao" element={<IntegrationPage />} />
         <Route path="/status" element={<SystemStatusPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
