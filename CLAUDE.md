@@ -79,6 +79,13 @@ The mock clinic answers the fixed references `CLN-1001` (fit), `CLN-1002`
 `SLOW` answers after 5 s, beyond the client's 2 s read timeout; `INVALID`
 omits the conclusion). Any other reference is unknown. Use a unique `<id>`
 per exam, because clinic references are unique.
+
+The simulated S-2220 integration target is switched through
+`PUT /api/outbox/target` (or the Integração page): `NORMAL`, `UNAVAILABLE`
+(every delivery fails, events retry and end `FAILED`) and `ACK_LOST` (the
+first delivery is applied but reported failed, so the retry arrives as a
+duplicate that the target ignores). The mode lives in memory and resets to
+`NORMAL` on redeploy.
 On Windows Git Bash, prefix `docker compose exec ... /opt/...` commands with
 `MSYS_NO_PATHCONV=1` so container paths are not rewritten.
 
@@ -122,7 +129,13 @@ On Windows Git Bash, prefix `docker compose exec ... /opt/...` commands with
 12. Enforce state-dependent uniqueness in MySQL with a stored generated
     column and a unique index (no partial indexes in MySQL), and keep a
     service pre-check only for a precise message.
-13. Event processing must be idempotent.
+13. Event processing must be idempotent. The outbox dispatcher (ADR-009,
+    EJB timer) claims due events in a short transaction with
+    `FOR UPDATE SKIP LOCKED` and a lease, delivers outside any transaction,
+    and records each outcome with an update fenced by the attempt number.
+    Retries are bounded (5 attempts, exponential backoff) and end in an
+    observable `FAILED` that only a user can requeue. Delivery is
+    at-least-once, so consumers deduplicate by event id.
 14. Never hold a database transaction across a remote call. The clinic
     orchestration runs with `@Transactional(NOT_SUPPORTED)`, records the
     outcome in its own transaction that re-checks the exam version, and
