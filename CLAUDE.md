@@ -164,13 +164,21 @@ On Windows Git Bash, prefix `docker compose exec ... /opt/...` commands with
 -   Prefer compact, information-dense enterprise layouts with clear
     hierarchy; never communicate status through color alone.
 -   Desktop-first and fully usable on mobile from 375px wide; keyboard
-    operable. Verify every UI change at 375px and 1366px. On mobile, forms
+    operable. Verify every UI change at 375px and 1366px. The shell has
+    no desktop top bar (the brand mark toggles the sidebar); phones keep
+    a minimal bar to open the drawer. On mobile, forms
     use a single column and data tables scroll horizontally or switch to an
     explicitly designed compact layout.
--   Use the styled `NativeSelect` for short fixed option lists (native
-    pickers on phones) and a combobox with server-side search for large
-    sets (companies, employees). Status values always use their badge
-    components (text plus icon).
+-   Never use native browser controls for choices or dates: use
+    `SelectField` (Radix select) for short fixed lists, a combobox with
+    server-side search for large sets (companies, employees) and
+    `DatePicker` (typed dd/mm/aaaa or a pt-BR calendar, ISO values).
+    Status values always use their badge components (text plus icon).
+-   Light and dark themes (default: follow the system). Colors come only
+    from tokens (`src/index.css`); verify UI changes in both themes.
+-   Demo mode is frontend-only and read-only: `apiRequest` answers from
+    `src/demo` fixtures and refuses writes (`DEMO_READ_ONLY`). When an
+    API response changes, update the fixtures in the same change.
 -   Do not copy third-party logos, proprietary icons, text,
     illustrations or exact screen compositions.
 

@@ -32,10 +32,16 @@ proprietary illustrations, copy or exact page composition.
 
 ### Application shell
 
-- Persistent left sidebar for primary modules; collapsible on smaller
-  screens.
-- Compact top bar for product identity, environment/context and user
-  actions.
+- Persistent left sidebar for primary modules. It collapses to an icon
+  rail: the brand mark turns into the collapse/expand control on hover
+  or keyboard focus, a click on the empty rail expands it, and Ctrl+B
+  toggles it. Below 768px it becomes a drawer.
+- No top bar on desktop. Phones get a minimal bar with the menu button
+  and the product name.
+- The sidebar footer holds the appearance menu (follow the system,
+  light, dark) and the demo-mode switch.
+- In demo mode, a sticky warning-tinted banner states "Modo
+  demonstração · somente leitura" with a one-click way out.
 - Main content area with breadcrumb, page title, concise description
   and contextual primary action.
 - Neutral page background with clear content surfaces.
@@ -88,6 +94,23 @@ validated in the implemented interface.
 | `color-warning` | `#B7791F` | Attention states |
 | `color-danger` | `#C43D3D` | Errors and destructive states |
 
+### Dark theme
+
+The dark theme keeps the identity on dark green-grey surfaces. It follows
+the operating system by default; an explicit choice is remembered in the
+browser. Components use tokens only (never literal colors), so both themes
+come from the same markup.
+
+| Token | Dark value | Use |
+|---|---|---|
+| `color-page` | `#0E1411` | Main application background |
+| `color-surface` | `#151D19` | Panels, forms and tables |
+| `color-text` | `#E3EAE6` | Main text |
+| `color-muted` | `#9AAAA1` | Secondary text and labels |
+| `color-border` | `#2A3731` | Dividers and control borders |
+| `color-primary` | `#1D8A62` | Primary actions (white text) |
+| `color-success` / `warning` / `danger` | `#23875C` / `#A8701C` / `#D14F4F` | Status badges (white text) and status text |
+
 Typography should use a modern, highly legible sans-serif system stack.
 Use a restrained type scale with clear page titles, section headings,
 field labels and supporting text. Avoid very small text in dense forms.
@@ -101,12 +124,15 @@ should be subtle and reserved for elevation that needs to be perceived.
 Initial reusable components:
 
 - `AppShell`
-- `Sidebar` / `SidebarItem`
-- `TopBar`
+- `Sidebar` / `SidebarItem` (brand toggle, theme menu, demo switch)
 - `Breadcrumbs`
 - `PageHeader`
 - `SectionPanel`
-- `FormField` and shared form controls
+- `FormField` and shared form controls: `SelectField` (design-system
+  select for short fixed lists), server-search comboboxes for large sets,
+  and `DatePicker` (typed dd/mm/aaaa or a pt-BR calendar). Native selects
+  and date inputs are not used, so controls look the same in every
+  browser and theme.
 - `DataTable` / `TableToolbar` / `Pagination`
 - `StatusBadge`
 - `InlineAlert` / `Toast`
