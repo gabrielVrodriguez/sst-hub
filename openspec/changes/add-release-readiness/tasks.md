@@ -21,7 +21,7 @@ Branch: `feature/release-readiness` (from `feature/outbox-dispatch`, which it de
 
 ## 5. Release verification
 
-- [ ] 5.1 Reproduce the demo from a clean clone twice (images rebuilt, empty database, seed, demo script, both smoke scripts), plus `./mvnw clean verify`, `npm test` and `openspec validate --strict`
+- [x] 5.1 Reproduce the demo from a clean clone twice (images rebuilt, empty database, seed, demo script, both smoke scripts), plus `./mvnw clean verify`, `npm test` and `openspec validate --strict`
 
 ## Workflow follow-up
 
