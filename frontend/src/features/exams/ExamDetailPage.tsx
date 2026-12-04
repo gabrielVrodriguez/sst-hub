@@ -8,6 +8,7 @@ import { asosApi } from '@/api/asos'
 import { ApiError } from '@/api/client'
 import { examsApi, type Exam } from '@/api/exams'
 import { ActionDialog } from '@/components/feedback/ActionDialog'
+import { DatePicker } from '@/components/form/DatePicker'
 import { ErrorState } from '@/components/feedback/ErrorState'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { SectionPanel } from '@/components/layout/SectionPanel'
@@ -153,7 +154,7 @@ export function ExamDetailPage() {
           : 'Informe a nova data.'}>
         <div className="space-y-1.5">
           <Label htmlFor="newDate">Nova data</Label>
-          <Input id="newDate" type="date" min={todayIso()} value={newDate} onChange={(event) => setNewDate(event.target.value)} />
+          <DatePicker id="newDate" value={newDate} onChange={setNewDate} min={todayIso()} />
         </div>
       </ActionDialog>
       <ActionDialog open={dialog === 'cancel'} onOpenChange={(open) => !open && setDialog(undefined)}

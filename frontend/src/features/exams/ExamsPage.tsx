@@ -7,7 +7,7 @@ import { DataTable } from '@/components/data/DataTable'
 import { PaginationBar } from '@/components/data/PaginationBar'
 import { EmptyState } from '@/components/feedback/EmptyState'
 import { ErrorState } from '@/components/feedback/ErrorState'
-import { NativeSelect } from '@/components/form/NativeSelect'
+import { SelectField } from '@/components/form/SelectField'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ExamStatusBadge } from '@/components/status/ExamStatusBadge'
 import { Button } from '@/components/ui/button'
@@ -61,14 +61,10 @@ export function ExamsPage() {
       <div className="mb-4 grid gap-2 md:grid-cols-[minmax(0,18rem)_minmax(0,12rem)_minmax(0,14rem)_auto] md:items-center">
         <EmployeeCombobox id="employeeFilter" value={employeeId} placeholder="Todos os funcionários"
           onChange={(id) => update({ funcionario: id ? String(id) : undefined })} />
-        <NativeSelect aria-label="Filtrar por status" value={status ?? ''} onChange={(event) => update({ status: event.target.value || undefined })}>
-          <option value="">Todos os status</option>
-          {EXAM_STATUSES.map((value) => <option key={value} value={value}>{EXAM_STATUS_LABELS[value]}</option>)}
-        </NativeSelect>
-        <NativeSelect aria-label="Filtrar por tipo" value={type ?? ''} onChange={(event) => update({ tipo: event.target.value || undefined })}>
-          <option value="">Todos os tipos</option>
-          {EXAM_TYPES.map((value) => <option key={value} value={value}>{EXAM_TYPE_LABELS[value]}</option>)}
-        </NativeSelect>
+        <SelectField aria-label="Filtrar por status" value={status ?? ''} onValueChange={(value) => update({ status: value || undefined })}
+          emptyLabel="Todos os status" options={EXAM_STATUSES.map((value) => ({ value, label: EXAM_STATUS_LABELS[value] }))} />
+        <SelectField aria-label="Filtrar por tipo" value={type ?? ''} onValueChange={(value) => update({ tipo: value || undefined })}
+          emptyLabel="Todos os tipos" options={EXAM_TYPES.map((value) => ({ value, label: EXAM_TYPE_LABELS[value] }))} />
         {hasFilter && (
           <Button variant="ghost" size="sm" className="justify-self-start" onClick={() => setParams({})}>
             <X aria-hidden="true" />
