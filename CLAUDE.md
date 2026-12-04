@@ -50,9 +50,11 @@ backend/src/main/resources/db/migration/   versioned SQL migrations (Flyway, ADR
 legacy-soap-provider/    legacy-soap-provider.war (mock clinic SOAP provider)
 frontend/                web console (Dockerfile + nginx.conf for the runtime image)
 docker/wildfly/          WildFly image and configure.cli (driver module, datasource, scanner)
-scripts/                 smoke tests (smoke.sh, smoke.ps1) and check-viewport.mjs
+scripts/                 smoke tests (smoke.sh, smoke.ps1), seed.sh and check-viewport.mjs
 openspec/                specs (current behavior) and changes (proposals, designs, tasks)
 docs/adr/                architecture decision records
+docs/demo.md             reproducible demo script (on the seed data)
+.github/workflows/       CI (backend verify with ITs, frontend lint/test/build, OpenSpec)
 docs/design-system/      visual guidelines (frontend source of truth)
 ```
 
@@ -66,6 +68,7 @@ docker compose -f docker-compose.yml -f compose.dev.yaml up --build   developmen
 docker compose run --rm db-migrate info                    migration status (db-migrate applies migrations on `up`)
 ./mvnw package -Pdev-deploy -DskipTests                    (re)deploy WARs to the development stack
 scripts/smoke.sh | scripts\smoke.ps1                       smoke test the running stack
+docker compose --profile seed run --rm seed                synthetic seed data through the API (idempotent)
 cd frontend && npm run dev | npm test | npm run build      frontend workflow
 node scripts/check-viewport.mjs <outDir> 375 <url>...      mobile layout check (device emulation, no overflow)
 openspec validate --strict                                 validate specs and changes
@@ -214,6 +217,11 @@ tests and the frontend screens that expose it.
     destructive Git commands without explicit owner approval.
 
 ## Code quality and testing
+
+-   CI (`.github/workflows/ci.yml`) runs the same commands as above on
+    every push and pull request; keep it green and keep the two in sync.
+-   Seed and demo data go through the public API (`scripts/seed.sh`),
+    never through SQL inserts, and stay idempotent.
 
 -   Readable, explicit Java 8 code with meaningful names and small
     methods.

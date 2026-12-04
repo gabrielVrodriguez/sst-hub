@@ -17,7 +17,7 @@ Branch: `feature/release-readiness` (from `feature/outbox-dispatch`, which it de
 ## 4. Documentation
 
 - [x] 4.1 Write the final README (purpose, demo video slot, quick start with seed, Mermaid architecture, deployment, state machine and sequence diagrams, decisions, API, testing, operations) and `docs/demo.md`; verify links and render every Mermaid diagram
-- [ ] 4.2 Update `CLAUDE.md` (seed, CI, layout); verify the documented commands
+- [x] 4.2 Update `CLAUDE.md` (seed, CI, layout); verify the documented commands
 
 ## 5. Release verification
 
