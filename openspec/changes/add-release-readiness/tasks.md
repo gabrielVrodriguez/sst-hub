@@ -12,7 +12,7 @@ Branch: `feature/release-readiness` (from `feature/outbox-dispatch`, which it de
 
 ## 3. Continuous integration
 
-- [ ] 3.1 Add `.github/workflows/ci.yml` (backend verify on JDK 8 with ITs, frontend lint/test/build, OpenSpec validation); verify the YAML parses and every job command passes locally from a clean clone
+- [x] 3.1 Add `.github/workflows/ci.yml` (backend verify on JDK 8 with ITs, frontend lint/test/build, OpenSpec validation); verify the YAML parses and every job command passes locally from a clean clone
 
 ## 4. Documentation
 
