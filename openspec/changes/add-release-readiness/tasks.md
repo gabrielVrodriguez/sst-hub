@@ -4,7 +4,7 @@ Branch: `feature/release-readiness` (from `feature/outbox-dispatch`, which it de
 
 ## 1. Seed data
 
-- [ ] 1.1 Write `scripts/seed.sh` (API-driven, idempotent) and the `seed` Compose service under a profile; verify on an empty database (every exam status, ASOs, processed events) and that a second run changes nothing
+- [x] 1.1 Write `scripts/seed.sh` (API-driven, idempotent) and the `seed` Compose service under a profile; verify on an empty database (every exam status, ASOs, processed events) and that a second run changes nothing
 
 ## 2. Web console
 

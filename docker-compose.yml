@@ -80,5 +80,17 @@ services:
       wildfly:
         condition: service_healthy
 
+  seed:
+    # Optional synthetic data, created through the REST API (idempotent):
+    #   docker compose --profile seed run --rm seed
+    profiles: ["seed"]
+    image: curlimages/curl:8.11.1
+    entrypoint: ["sh", "/scripts/seed.sh", "http://wildfly:8080"]
+    volumes:
+      - ./scripts/seed.sh:/scripts/seed.sh:ro
+    depends_on:
+      wildfly:
+        condition: service_healthy
+
 volumes:
   mysql-data:
