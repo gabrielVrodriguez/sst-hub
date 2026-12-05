@@ -7,7 +7,7 @@ import { DataTable } from '@/components/data/DataTable'
 import { PaginationBar } from '@/components/data/PaginationBar'
 import { EmptyState } from '@/components/feedback/EmptyState'
 import { ErrorState } from '@/components/feedback/ErrorState'
-import { SelectField } from '@/components/form/SelectField'
+import { SegmentedControl } from '@/components/form/SegmentedControl'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { ConclusionBadge } from '@/components/status/ConclusionBadge'
 import { Button } from '@/components/ui/button'
@@ -48,11 +48,11 @@ export function AsosPage() {
         description="Atestados de Saúde Ocupacional emitidos para exames concluídos."
         breadcrumbs={[{ label: 'Início', to: '/' }, { label: 'ASOs' }]}
       />
-      <div className="mb-4 grid gap-2 md:grid-cols-[minmax(0,18rem)_minmax(0,12rem)_auto] md:items-center">
+      <div className="mb-4 grid gap-2 md:grid-cols-[minmax(0,18rem)_auto_auto] md:items-center md:justify-start">
         <CompanyCombobox id="companyFilter" value={companyId} placeholder="Todas as empresas"
           onChange={(id) => update({ empresa: id ? String(id) : undefined })} />
-        <SelectField aria-label="Filtrar por conclusão" value={conclusion ?? ''} onValueChange={(value) => update({ conclusao: value || undefined })}
-          emptyLabel="Todas as conclusões" options={CONCLUSIONS.map((value) => ({ value, label: CONCLUSION_LABELS[value] }))} />
+        <SegmentedControl aria-label="Filtrar por conclusão" value={conclusion ?? 'ALL'} onValueChange={(value) => update({ conclusao: value === 'ALL' ? undefined : value })}
+          options={[{ value: 'ALL', label: 'Todas' }, ...CONCLUSIONS.map((value) => ({ value, label: CONCLUSION_LABELS[value] }))]} />
         {hasFilter && (
           <Button variant="ghost" size="sm" className="justify-self-start" onClick={() => setParams({})}>
             <X aria-hidden="true" />

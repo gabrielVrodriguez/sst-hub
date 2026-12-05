@@ -45,11 +45,12 @@ describe('ASO pages', () => {
     renderPage(<AsoDetailPage />, { path: '/asos/:id', route: '/asos/7' })
 
     expect(await screen.findByText('SS.T00.000/0001-40')).toBeInTheDocument()
-    expect(screen.getByText('Atestado de Saúde Ocupacional')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Ana Souza')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('ASO nº 7')
     for (const section of ['Empregador', 'Trabalhador', 'Exame', 'Conclusão']) {
       expect(screen.getByRole('region', { name: section })).toBeInTheDocument()
     }
-    expect(screen.getByText('Apto')).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Conclusão' })).getByText('Apto')).toBeInTheDocument()
     expect(screen.getByText('PRF-SIM-0001')).toBeInTheDocument()
     expect(screen.getByText('Pendente')).toBeInTheDocument()
     expect(screen.getByText('ASO emitido')).toBeInTheDocument()

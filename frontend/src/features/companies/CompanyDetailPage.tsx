@@ -6,7 +6,7 @@ import { toast } from 'sonner'
 
 import { companiesApi, type CompanyInput } from '@/api/companies'
 import { ErrorState } from '@/components/feedback/ErrorState'
-import { PageHeader } from '@/components/layout/PageHeader'
+import { RecordChip, RecordHeader } from '@/components/layout/RecordHeader'
 import { SectionPanel } from '@/components/layout/SectionPanel'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -32,10 +32,18 @@ export function CompanyDetailPage() {
 
   return (
     <>
-      <PageHeader
+      <RecordHeader
+        eyebrow="Empresa"
         title={title}
-        description={company?.tradeName}
-        breadcrumbs={[{ label: 'Início', to: '/' }, { label: 'Empresas', to: '/empresas' }, { label: title }]}
+        code={`#${id}`}
+        backTo="/empresas"
+        backLabel="Voltar para empresas"
+        chips={company && (
+          <>
+            <RecordChip label="CNPJ">{company.cnpj}</RecordChip>
+            {company.tradeName && <RecordChip label="Nome fantasia">{company.tradeName}</RecordChip>}
+          </>
+        )}
         actions={
           company && (
             <>
@@ -84,8 +92,8 @@ export function CompanyDetailPage() {
 export function Detail({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div>
-      <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{label}</dt>
-      <dd className="mt-0.5">{value}</dd>
+      <dt className="text-xs font-semibold text-muted-foreground">{label}</dt>
+      <dd className="mt-0.5 text-foreground">{value}</dd>
     </div>
   )
 }
