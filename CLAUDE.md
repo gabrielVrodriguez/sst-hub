@@ -20,6 +20,9 @@ Exception: user-facing text is Brazilian Portuguese (`pt-BR`), because the produ
 Brazilian occupational-health workflows. This covers the UI and the API messages that the UI
 displays (validation, conflict and not-found messages). Code identifiers remain in English.
 
+Exception: `README.md` is written in Brazilian Portuguese, as the project's front page for its
+Brazilian audience. Everything else under `docs/`, the specs and the ADRs stays in English.
+
 ## Technology baseline
 
 -   Java 8 for source, bytecode and build: Maven runs on JDK 8 through
