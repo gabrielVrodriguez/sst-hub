@@ -169,8 +169,12 @@ On Windows Git Bash, prefix `docker compose exec ... /opt/...` commands with
     a minimal bar to open the drawer. On mobile, forms
     use a single column and data tables scroll horizontally or switch to an
     explicitly designed compact layout.
+-   Record pages (company, employee, exam, ASO) use `RecordHeader` and,
+    when long, `SectionNav` (ADR-010). Teal identity: `primary` for
+    actions, `title` for titles, `brand` only for the mark and wordmark.
 -   Never use native browser controls for choices or dates: use
-    `SelectField` (Radix select) for short fixed lists, a combobox with
+    `SegmentedControl` for two to four exclusive options, `SelectField`
+    (Radix select) for longer fixed lists, a combobox with
     server-side search for large sets (companies, employees) and
     `DatePicker` (typed dd/mm/aaaa or a pt-BR calendar, ISO values).
     Status values always use their badge components (text plus icon).
