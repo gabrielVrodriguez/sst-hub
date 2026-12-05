@@ -1,21 +1,12 @@
-/** SST Hub product mark: a shield with a health cross, drawn in the brand color. */
+import mark from '@/assets/brand/sst-hub-mark.png'
+import { cn } from '@/lib/utils'
+
+/** SST Hub product mark (teal flame with light stripes), shown at its natural aspect ratio. */
 export function BrandMark({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 32" aria-hidden="true" className={className}>
-      <rect width="32" height="32" rx="7" fill="var(--primary)" />
-      <path
-        d="M16 7.5 9 10.4v5.2c0 4.3 3 8 7 9 4-1 7-4.7 7-9v-5.2L16 7.5Z"
-        fill="none"
-        stroke="var(--primary-foreground)"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M16 12v7M12.5 15.5h7"
-        stroke="var(--primary-foreground)"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    </svg>
-  )
+  return <img src={mark} alt="" aria-hidden="true" draggable={false} className={cn('object-contain', className)} />
+}
+
+/** Product name set in the brand teal, next to the mark. */
+export function Wordmark({ className }: { className?: string }) {
+  return <span className={cn('font-bold tracking-tight text-brand', className)}>SST Hub</span>
 }

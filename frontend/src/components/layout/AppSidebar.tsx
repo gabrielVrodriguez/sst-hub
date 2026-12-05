@@ -15,6 +15,7 @@ import {
   SidebarRail,
   useSidebar,
 } from '@/components/ui/sidebar'
+import { Wordmark } from './BrandMark'
 import { isActiveSection, navigationItems } from './navigation'
 import { SidebarBrandToggle } from './SidebarBrandToggle'
 import { DemoMenuItem } from './DemoMenuItem'
@@ -39,7 +40,7 @@ export function AppSidebar() {
         <div className="flex items-center gap-2 px-1 py-1.5 group-data-[collapsible=icon]:px-0">
           <SidebarBrandToggle />
           <div className="grid leading-tight group-data-[collapsible=icon]:hidden">
-            <span className="text-sm font-semibold">SST Hub</span>
+            <Wordmark className="text-base" />
             <span className="text-xs text-muted-foreground">Saúde e segurança do trabalho</span>
           </div>
         </div>
