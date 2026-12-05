@@ -26,7 +26,7 @@ export function SidebarBrandToggle() {
       }}
       className="group/brand relative grid size-8 shrink-0 place-items-center rounded-md focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none"
     >
-      <BrandMark className="size-8 transition-opacity group-hover/brand:opacity-0 group-focus-visible/brand:opacity-0" />
+      <BrandMark className="h-8 w-7 transition-opacity group-hover/brand:opacity-0 group-focus-visible/brand:opacity-0" />
       <span
         aria-hidden="true"
         className={cn(

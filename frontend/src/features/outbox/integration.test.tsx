@@ -46,7 +46,7 @@ describe('IntegrationPage', () => {
     expect(await screen.findByLabelText('3 Processado')).toBeInTheDocument()
     expect(screen.getByLabelText('1 Falhou')).toBeInTheDocument()
     expect(await screen.findByText('Duplicatas ignoradas')).toBeInTheDocument()
-    expect(screen.getByLabelText('Modo de simulação')).toHaveTextContent('Normal')
+    expect(screen.getByRole('radio', { name: 'Normal' })).toHaveAttribute('aria-checked', 'true')
     expect((await screen.findAllByText(/Nova tentativa às/)).length).toBeGreaterThan(0)
     expect(screen.getAllByText('Tentativas esgotadas').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Destino indisponível (simulado).').length).toBeGreaterThan(0)
@@ -82,8 +82,7 @@ describe('IntegrationPage', () => {
     vi.stubGlobal('fetch', fetchMock)
     renderPage(<IntegrationPage />, { path: '/integracao', route: '/integracao' })
 
-    await userEvent.click(await screen.findByLabelText('Modo de simulação'))
-    await userEvent.click(await screen.findByRole('option', { name: 'Indisponível' }))
+    await userEvent.click(await screen.findByRole('radio', { name: 'Indisponível' }))
 
     expect(await screen.findByText('Destino em modo "Indisponível".')).toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledWith('/sst-hub-backend/api/outbox/target', expect.objectContaining({ method: 'PUT', body: '{"mode":"UNAVAILABLE"}' }))

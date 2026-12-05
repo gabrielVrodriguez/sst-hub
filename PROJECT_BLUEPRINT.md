@@ -912,7 +912,7 @@ openspec validate --strict
 
 ### 14.5 Rules for AI-assisted implementation
 
-- All repository content, including OpenSpec artifacts, ADRs and documentation, is written in English. Brazilian domain terms (ASO, eSocial, PCMSO) keep their original form.
+- All repository content, including OpenSpec artifacts, ADRs and documentation, is written in English. Brazilian domain terms (ASO, eSocial, PCMSO) keep their original form. Exceptions: user-facing text (UI and the API messages it displays) and `README.md` are written in Brazilian Portuguese.
 - Specifications describe observable behavior and acceptance criteria, not internal class names or implementation details.
 - Design documents explain technical decisions and trade-offs; ADRs remain the record of durable architecture decisions.
 - Tasks must be small, ordered by dependency and independently verifiable. Include tests and documentation in the task group that requires them.

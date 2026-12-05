@@ -75,56 +75,44 @@ proprietary illustrations, copy or exact page composition.
 - Avoid oversized KPI cards and decorative charts without a business
   purpose.
 
-## 4. Initial design tokens (provisional)
+## 4. Design tokens
 
-These values are a starting point for the SST Hub identity. They are not
-official colors or measurements from any other product and should be
-validated in the implemented interface.
+The identity follows the SST Hub mark (ADR-010). Values live in `frontend/src/index.css` and map to
+the shadcn/ui variables.
 
-| Token | Initial value | Use |
-|---|---|---|
-| `color-primary` | `#147A59` | Primary actions and restrained brand accents |
-| `color-primary-hover` | `#0F6248` | Hover/active primary controls |
-| `color-page` | `#F4F7F5` | Main application background |
-| `color-surface` | `#FFFFFF` | Panels, forms and tables |
-| `color-text` | `#202A25` | Main text |
-| `color-muted` | `#68756E` | Secondary text and labels |
-| `color-border` | `#DCE4DE` | Dividers and control borders |
-| `color-success` | `#21865A` | Successful states |
-| `color-warning` | `#B7791F` | Attention states |
-| `color-danger` | `#C43D3D` | Errors and destructive states |
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `brand` | `#32ADB4` | `#32ADB4` | The mark and the "SST Hub" wordmark only (logotype) |
+| `primary` | `#2D7890` | `#2A7D96` | Primary actions, active items, links (white text on it) |
+| `primary-hover` | `#24637A` | `#3290AB` | Hover and active primary controls |
+| `title` | `#2D7890` | `#6CC3D8` | Page titles, record names, section titles |
+| `page` (background) | `#F4F6F7` | `#0F1416` | Main application background |
+| `surface` (card) | `#FFFFFF` | `#161D20` | Panels, forms and tables |
+| `text` | `#3B4449` | `#E2E9EC` | Main text |
+| `muted` | `#657077` | `#9AA7AD` | Labels and secondary text |
+| `border` | `#E3E8EB` | `#2A363B` | Dividers and control borders |
+| `accent` | `#E7F1F4` | `#17313A` | Hover, active navigation, quiet highlights |
+| `success` / `warning` / `danger` | `#21865A` / `#B7791F` / `#C94343` | `#23875C` / `#A8701C` / `#D14F4F` | Status badges (white text) and status text |
 
-### Dark theme
+The dark theme follows the operating system by default; an explicit choice is remembered in the
+browser. Components use tokens only (never literal colors), so both themes come from the same markup.
 
-The dark theme keeps the identity on dark green-grey surfaces. It follows
-the operating system by default; an explicit choice is remembered in the
-browser. Components use tokens only (never literal colors), so both themes
-come from the same markup.
-
-| Token | Dark value | Use |
-|---|---|---|
-| `color-page` | `#0E1411` | Main application background |
-| `color-surface` | `#151D19` | Panels, forms and tables |
-| `color-text` | `#E3EAE6` | Main text |
-| `color-muted` | `#9AAAA1` | Secondary text and labels |
-| `color-border` | `#2A3731` | Dividers and control borders |
-| `color-primary` | `#1D8A62` | Primary actions (white text) |
-| `color-success` / `warning` / `danger` | `#23875C` / `#A8701C` / `#D14F4F` | Status badges (white text) and status text |
-
-Typography should use a modern, highly legible sans-serif system stack.
-Use a restrained type scale with clear page titles, section headings,
-field labels and supporting text. Avoid very small text in dense forms.
-
-Spacing should follow a consistent scale (for example 4, 8, 12, 16, 24
-and 32 px). Border radii should be modest and consistent. Shadows
-should be subtle and reserved for elevation that needs to be perceived.
+Typography is Open Sans (variable): record names are bold and uppercase, and page and section titles
+are semibold in `title`. Labels are small, semibold and in normal case. Spacing follows a 4/8 px
+scale, and radii are small (about 5 px).
 
 ## 5. Component vocabulary
 
 Initial reusable components:
 
 - `AppShell`
+- `BrandMark` / `Wordmark` (the SST Hub mark and name)
 - `Sidebar` / `SidebarItem` (brand toggle, theme menu, demo switch)
+- `RecordHeader` / `RecordChip` (record pages: kind, name, identifier, context chips, actions;
+  sticky and condensing on scroll)
+- `SectionNav` (anchored section navigation on wide screens)
+- `SegmentedControl` (a few mutually exclusive options, all visible)
+- `ScrollToTop`
 - `Breadcrumbs`
 - `PageHeader`
 - `SectionPanel`

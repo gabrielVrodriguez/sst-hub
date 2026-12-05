@@ -11,12 +11,12 @@ import { PaginationBar } from '@/components/data/PaginationBar'
 import { ActionDialog } from '@/components/feedback/ActionDialog'
 import { EmptyState } from '@/components/feedback/EmptyState'
 import { ErrorState } from '@/components/feedback/ErrorState'
+import { SegmentedControl } from '@/components/form/SegmentedControl'
 import { SelectField } from '@/components/form/SelectField'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { SectionPanel } from '@/components/layout/SectionPanel'
 import { EventStatusBadge } from '@/components/status/EventStatusBadge'
 import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   EVENT_TYPE_LABELS, OUTBOX_STATUSES, OUTBOX_STATUS_LABELS, TARGET_MODES, TARGET_MODE_HINTS, TARGET_MODE_LABELS,
@@ -190,9 +190,9 @@ function TargetPanel() {
       {target.data && (
         <div className="space-y-3 text-sm">
           <div className="space-y-1.5">
-            <Label htmlFor="targetMode">Modo de simulação</Label>
-            <SelectField id="targetMode" value={target.data.mode} disabled={saving} aria-describedby="targetModeHint"
-              onValueChange={(value) => void change(value as TargetMode)}
+            <p id="targetModeLabel" className="text-sm font-medium">Modo de simulação</p>
+            <SegmentedControl aria-labelledby="targetModeLabel" aria-describedby="targetModeHint" value={target.data.mode}
+              disabled={saving} className="w-full" onValueChange={(value) => void change(value as TargetMode)}
               options={TARGET_MODES.map((mode) => ({ value: mode, label: TARGET_MODE_LABELS[mode] }))} />
             <p id="targetModeHint" className="text-muted-foreground">{TARGET_MODE_HINTS[target.data.mode]}</p>
           </div>

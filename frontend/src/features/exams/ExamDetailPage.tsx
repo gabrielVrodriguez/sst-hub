@@ -10,7 +10,8 @@ import { examsApi, type Exam } from '@/api/exams'
 import { ActionDialog } from '@/components/feedback/ActionDialog'
 import { DatePicker } from '@/components/form/DatePicker'
 import { ErrorState } from '@/components/feedback/ErrorState'
-import { PageHeader } from '@/components/layout/PageHeader'
+import { RecordChip, RecordHeader } from '@/components/layout/RecordHeader'
+import { SectionNav, type SectionLink } from '@/components/layout/SectionNav'
 import { SectionPanel } from '@/components/layout/SectionPanel'
 import { ExamStatusBadge } from '@/components/status/ExamStatusBadge'
 import { Button } from '@/components/ui/button'
@@ -99,18 +100,29 @@ export function ExamDetailPage() {
 
   return (
     <>
-      <PageHeader
-        title={title}
-        description={exam ? `${exam.employeeName} · ${exam.companyLegalName}` : undefined}
-        breadcrumbs={[{ label: 'Início', to: '/' }, { label: 'Exames', to: '/exames' }, { label: title }]}
+      <RecordHeader
+        eyebrow={title}
+        title={exam?.employeeName ?? 'Exame'}
+        code={`#${id}`}
+        backTo="/exames"
+        backLabel="Voltar para exames"
+        chips={exam && (
+          <>
+            <ExamStatusBadge status={exam.status} />
+            <RecordChip label="Empresa">{exam.companyLegalName}</RecordChip>
+            <RecordChip label="Data">{formatDate(exam.scheduledDate)}</RecordChip>
+            {exam.clinicReference && <RecordChip label="Protocolo">{exam.clinicReference}</RecordChip>}
+          </>
+        )}
         actions={exam && <ExamActions exam={exam} onOpen={(kind) => { setNewDate(''); setReason(''); setDialog(kind) }} />}
       />
       {query.isPending && <Skeleton className="h-48 w-full" />}
       {query.isError && <ErrorState title="Não foi possível carregar o exame" message={query.error.message} onRetry={() => void query.refetch()} />}
       {exam && (
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          <div className="space-y-4">
-            <SectionPanel title="Dados do exame" actions={<ExamStatusBadge status={exam.status} />}>
+        <div className="grid items-start gap-6 xl:grid-cols-[11rem_minmax(0,1fr)]">
+          <SectionNav sections={examSections(exam)} />
+          <div className="max-w-5xl space-y-4">
+            <SectionPanel id="dados" title="Dados do exame" actions={<ExamStatusBadge status={exam.status} />}>
               <dl className="grid gap-4 text-sm sm:grid-cols-2">
                 <Detail label="Funcionário" value={<Link to={`/funcionarios/${exam.employeeId}`} className="text-primary hover:underline">{exam.employeeName}</Link>} />
                 <Detail label="Empresa" value={<Link to={`/empresas/${exam.companyId}`} className="text-primary hover:underline">{exam.companyLegalName}</Link>} />
@@ -122,17 +134,15 @@ export function ExamDetailPage() {
               <ClinicReference exam={exam} onSave={(reference) => run((current) => examsApi.assignClinicReference(current.id, current.version, reference), 'Protocolo atualizado.')} />
             </SectionPanel>
             {(exam.status === 'RESULT_PENDING' || exam.result) && (
-              <SectionPanel title="Resultado">
+              <SectionPanel id="resultado" title="Resultado">
                 <ExamResultPanel exam={exam} requesting={requesting} onRequest={() => void requestResult()} />
               </SectionPanel>
             )}
-          </div>
-          <div className="space-y-4">
-            <SectionPanel title="Histórico" description="Mudanças de status em ordem cronológica.">
+            <SectionPanel id="historico" title="Histórico" description="Mudanças de status em ordem cronológica.">
               <ExamHistory history={exam.history} />
             </SectionPanel>
             {(exam.status === 'RESULT_PENDING' || exam.clinicRequests.length > 0) && (
-              <SectionPanel title="Consultas à clínica" description="Últimas consultas, da mais recente para a mais antiga.">
+              <SectionPanel id="consultas" title="Consultas à clínica" description="Últimas consultas, da mais recente para a mais antiga.">
                 <ClinicRequests requests={exam.clinicRequests} />
               </SectionPanel>
             )}
@@ -169,6 +179,16 @@ export function ExamDetailPage() {
       </ActionDialog>
     </>
   )
+}
+
+/** Sections of the exam page, in reading order (for the side navigation). */
+function examSections(exam: Exam): SectionLink[] {
+  return [
+    { id: 'dados', label: 'Dados do exame' },
+    ...(exam.status === 'RESULT_PENDING' || exam.result ? [{ id: 'resultado', label: 'Resultado' }] : []),
+    { id: 'historico', label: 'Histórico' },
+    ...(exam.status === 'RESULT_PENDING' || exam.clinicRequests.length > 0 ? [{ id: 'consultas', label: 'Consultas à clínica' }] : []),
+  ]
 }
 
 /** Only the actions valid for the current status are offered. */
