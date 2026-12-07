@@ -58,6 +58,7 @@ public class ClinicResultEndpoint implements ClinicResultPortType {
     public ExamResult getExamResult(String clinicReference) throws ClinicReferenceNotFoundException {
         SyntheticResult result = catalog.findByReference(clinicReference)
                 .orElseThrow(() -> notFound(clinicReference));
+        waitFor(result);
         return toContract(result);
     }
 
@@ -66,11 +67,26 @@ public class ClinicResultEndpoint implements ClinicResultPortType {
         examResult.setExternalReference(result.getReference());
         examResult.setResultStatus(ResultStatus.fromValue(result.getStatus().name()));
         if (result.getStatus() == SyntheticResult.Status.COMPLETED) {
-            examResult.setProfessionalConclusion(ProfessionalConclusion.fromValue(result.getConclusion().name()));
+            if (result.getConclusion() != null) {
+                examResult.setProfessionalConclusion(ProfessionalConclusion.fromValue(result.getConclusion().name()));
+            }
             examResult.setResultTimestamp(toXml(result.getResultTimestamp()));
             examResult.setProfessionalId(result.getProfessionalId());
         }
         return examResult;
+    }
+
+    /** Simulates a slow clinic for references that request it. */
+    private static void waitFor(SyntheticResult result) {
+        long delayMillis = result.getResponseDelay().toMillis();
+        if (delayMillis <= 0) {
+            return;
+        }
+        try {
+            Thread.sleep(delayMillis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     private static ClinicReferenceNotFoundException notFound(String clinicReference) {

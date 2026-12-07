@@ -48,6 +48,18 @@ final class QueryParams {
         throw RequestValidationException.of(field, "Identificador inválido.");
     }
 
+    /** Optional enum value by its code (e.g. {@code RESULT_PENDING}); unknown codes are validation errors. */
+    static <E extends Enum<E>> E optionalEnum(String field, String value, Class<E> type) {
+        if (value == null || value.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            return Enum.valueOf(type, value.trim());
+        } catch (IllegalArgumentException e) {
+            throw RequestValidationException.of(field, "Valor inválido.");
+        }
+    }
+
     private static Integer parseInt(String field, String value, int defaultValue, List<FieldViolation> violations) {
         if (value == null || value.trim().isEmpty()) {
             return defaultValue;

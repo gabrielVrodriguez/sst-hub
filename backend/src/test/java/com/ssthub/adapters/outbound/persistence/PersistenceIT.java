@@ -41,10 +41,22 @@ abstract class PersistenceIT {
     @BeforeEach
     void cleanTables() {
         inTransaction(entityManager -> {
+            entityManager.createNativeQuery("DELETE FROM s2220_receipt").executeUpdate();
+            entityManager.createNativeQuery("DELETE FROM outbox_event").executeUpdate();
+            entityManager.createNativeQuery("DELETE FROM aso").executeUpdate();
+            entityManager.createNativeQuery("DELETE FROM clinic_request_log").executeUpdate();
+            entityManager.createNativeQuery("DELETE FROM exam_result").executeUpdate();
+            entityManager.createNativeQuery("DELETE FROM exam_status_history").executeUpdate();
+            entityManager.createNativeQuery("DELETE FROM occupational_exam").executeUpdate();
             entityManager.createNativeQuery("DELETE FROM employee").executeUpdate();
             entityManager.createNativeQuery("DELETE FROM company").executeUpdate();
             return null;
         });
+    }
+
+    /** A fresh entity manager for tests that need to interleave two transactions. */
+    static EntityManager newEntityManager() {
+        return FACTORY.createEntityManager();
     }
 
     /** Runs the work in its own transaction and entity manager, committing on success and rolling back on failure. */

@@ -21,12 +21,13 @@ public class ClinicSoapClientFactory {
     static final int CONNECT_TIMEOUT_MILLIS = 2_000;
     static final int READ_TIMEOUT_MILLIS = 2_000;
 
-    // Timeout keys differ between JAX-WS implementations: the javax.xml.ws.client.* keys are
-    // honoured by Apache CXF (WildFly), the com.sun.xml.ws.* keys by the JAX-WS RI.
+    // Timeout keys differ between JAX-WS implementations: javax.xml.ws.client.* is honoured by
+    // Apache CXF (WildFly), com.sun.xml.ws.* by the JAX-WS RI, and com.sun.xml.internal.ws.* by the
+    // RI bundled in the JDK (used when no other implementation is on the classpath, e.g. in tests).
     private static final String[] CONNECT_TIMEOUT_KEYS = {
-            "javax.xml.ws.client.connectionTimeout", "com.sun.xml.ws.connect.timeout"};
+            "javax.xml.ws.client.connectionTimeout", "com.sun.xml.ws.connect.timeout", "com.sun.xml.internal.ws.connect.timeout"};
     private static final String[] READ_TIMEOUT_KEYS = {
-            "javax.xml.ws.client.receiveTimeout", "com.sun.xml.ws.request.timeout"};
+            "javax.xml.ws.client.receiveTimeout", "com.sun.xml.ws.request.timeout", "com.sun.xml.internal.ws.request.timeout"};
 
     private final String endpoint;
 

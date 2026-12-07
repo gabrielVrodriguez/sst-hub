@@ -20,6 +20,9 @@ Exception: user-facing text is Brazilian Portuguese (`pt-BR`), because the produ
 Brazilian occupational-health workflows. This covers the UI and the API messages that the UI
 displays (validation, conflict and not-found messages). Code identifiers remain in English.
 
+Exception: `README.md` is written in Brazilian Portuguese, as the project's front page for its
+Brazilian audience. Everything else under `docs/`, the specs and the ADRs stays in English.
+
 ## Technology baseline
 
 -   Java 8 for source, bytecode and build: Maven runs on JDK 8 through
@@ -50,9 +53,11 @@ backend/src/main/resources/db/migration/   versioned SQL migrations (Flyway, ADR
 legacy-soap-provider/    legacy-soap-provider.war (mock clinic SOAP provider)
 frontend/                web console (Dockerfile + nginx.conf for the runtime image)
 docker/wildfly/          WildFly image and configure.cli (driver module, datasource, scanner)
-scripts/                 smoke tests (smoke.sh, smoke.ps1) and check-viewport.mjs
+scripts/                 smoke tests (smoke.sh, smoke.ps1), seed.sh and check-viewport.mjs
 openspec/                specs (current behavior) and changes (proposals, designs, tasks)
 docs/adr/                architecture decision records
+docs/demo.md             reproducible demo script (on the seed data)
+.github/workflows/       CI (backend verify with ITs, frontend lint/test/build, OpenSpec)
 docs/design-system/      visual guidelines (frontend source of truth)
 ```
 
@@ -66,12 +71,27 @@ docker compose -f docker-compose.yml -f compose.dev.yaml up --build   developmen
 docker compose run --rm db-migrate info                    migration status (db-migrate applies migrations on `up`)
 ./mvnw package -Pdev-deploy -DskipTests                    (re)deploy WARs to the development stack
 scripts/smoke.sh | scripts\smoke.ps1                       smoke test the running stack
+docker compose --profile seed run --rm seed                synthetic seed data through the API (idempotent)
 cd frontend && npm run dev | npm test | npm run build      frontend workflow
 node scripts/check-viewport.mjs <outDir> 375 <url>...      mobile layout check (device emulation, no overflow)
 openspec validate --strict                                 validate specs and changes
 ```
 
 See the README for troubleshooting.
+
+The mock clinic answers the fixed references `CLN-1001` (fit), `CLN-1002`
+(unfit) and `CLN-1003` (pending), and simulated references
+`SIM-<id>-FIT|UNFIT|PENDING|SLOW|INVALID` (`<id>`: 1–20 letters or digits;
+`SLOW` answers after 5 s, beyond the client's 2 s read timeout; `INVALID`
+omits the conclusion). Any other reference is unknown. Use a unique `<id>`
+per exam, because clinic references are unique.
+
+The simulated S-2220 integration target is switched through
+`PUT /api/outbox/target` (or the Integração page): `NORMAL`, `UNAVAILABLE`
+(every delivery fails, events retry and end `FAILED`) and `ACK_LOST` (the
+first delivery is applied but reported failed, so the retry arrives as a
+duplicate that the target ignores). The mode lives in memory and resets to
+`NORMAL` on redeploy.
 On Windows Git Bash, prefix `docker compose exec ... /opt/...` commands with
 `MSYS_NO_PATHCONV=1` so container paths are not rewritten.
 
@@ -91,15 +111,50 @@ On Windows Git Bash, prefix `docker compose exec ... /opt/...` commands with
 5.  Keep SOAP request/response classes at the SOAP adapter boundary.
 6.  Map persistence models at the persistence boundary.
 7.  Use transactions for business operations that must be atomic. ASO
-    issuance and Outbox event creation must be atomic (ADR-003).
+    issuance and Outbox event creation must be atomic (ADR-003): the
+    service saves the aggregate and appends the event through the
+    `Outbox` port in the same JTA transaction; never publish to an
+    external system inside or right after a business transaction.
+    Integration events get their id once, when created, and their
+    payload carries identifiers and codes only (no names or documents).
+    An issued ASO is an immutable snapshot of what it attests.
 8.  The schema is owned by Flyway migrations (ADR-008): never rely on
     `hbm2ddl` to create or update tables; name constraints explicitly.
 9.  Validate request shape at the REST boundary (Bean Validation, explicit
     `RequestValidator`, custom constraints delegating to domain rules) and
     keep invariants in the domain. Errors use the shared body
     `{code, message, fieldErrors}`.
-10. Event processing must be idempotent.
-11. Do not add design patterns for decoration. Each abstraction must
+10. Aggregates with a lifecycle (e.g. `OccupationalExam`) expose one
+    domain method per business action, never a status setter; each
+    transition records its own history entry, and a disallowed action
+    raises `InvalidStateTransitionException` (409
+    `INVALID_STATE_TRANSITION`).
+11. User-driven changes to such aggregates use optimistic concurrency:
+    JPA `@Version` plus the version the client loaded, sent with every
+    action (409 `CONCURRENT_MODIFICATION`).
+12. Enforce state-dependent uniqueness in MySQL with a stored generated
+    column and a unique index (no partial indexes in MySQL), and keep a
+    service pre-check only for a precise message.
+13. Event processing must be idempotent. The outbox dispatcher (ADR-009,
+    EJB timer) claims due events in a short transaction with
+    `FOR UPDATE SKIP LOCKED` and a lease, delivers outside any transaction,
+    and records each outcome with an update fenced by the attempt number.
+    Retries are bounded (5 attempts, exponential backoff) and end in an
+    observable `FAILED` that only a user can requeue. Delivery is
+    at-least-once, so consumers deduplicate by event id.
+14. Never hold a database transaction across a remote call. The clinic
+    orchestration runs with `@Transactional(NOT_SUPPORTED)`, records the
+    outcome in its own transaction that re-checks the exam version, and
+    writes the clinic request log with `REQUIRES_NEW` so failed attempts
+    stay traceable. Transactional methods called from the same class are
+    not intercepted (CDI proxies), so each boundary lives in its own bean.
+15. External-system failures are translated at the adapter (anti-corruption
+    layer) into application exceptions: unknown reference 422
+    `CLINIC_REFERENCE_NOT_FOUND`, unavailable or timed out 503
+    `CLINIC_UNAVAILABLE`, malformed answer 502 `CLINIC_INVALID_RESPONSE`.
+    User messages never carry hosts, payloads or stack details; the
+    request log keeps a short technical summary without personal data.
+16. Do not add design patterns for decoration. Each abstraction must
     solve a real problem.
 
 ## Frontend rules
@@ -112,9 +167,25 @@ On Windows Git Bash, prefix `docker compose exec ... /opt/...` commands with
 -   Prefer compact, information-dense enterprise layouts with clear
     hierarchy; never communicate status through color alone.
 -   Desktop-first and fully usable on mobile from 375px wide; keyboard
-    operable. Verify every UI change at 375px and 1366px. On mobile, forms
+    operable. Verify every UI change at 375px and 1366px. The shell has
+    no desktop top bar (the brand mark toggles the sidebar); phones keep
+    a minimal bar to open the drawer. On mobile, forms
     use a single column and data tables scroll horizontally or switch to an
     explicitly designed compact layout.
+-   Record pages (company, employee, exam, ASO) use `RecordHeader` and,
+    when long, `SectionNav` (ADR-010). Teal identity: `primary` for
+    actions, `title` for titles, `brand` only for the mark and wordmark.
+-   Never use native browser controls for choices or dates: use
+    `SegmentedControl` for two to four exclusive options, `SelectField`
+    (Radix select) for longer fixed lists, a combobox with
+    server-side search for large sets (companies, employees) and
+    `DatePicker` (typed dd/mm/aaaa or a pt-BR calendar, ISO values).
+    Status values always use their badge components (text plus icon).
+-   Light and dark themes (default: follow the system). Colors come only
+    from tokens (`src/index.css`); verify UI changes in both themes.
+-   Demo mode is frontend-only and read-only: `apiRequest` answers from
+    `src/demo` fixtures and refuses writes (`DEMO_READ_ONLY`). When an
+    API response changes, update the fixtures in the same change.
 -   Do not copy third-party logos, proprietary icons, text,
     illustrations or exact screen compositions.
 
@@ -161,6 +232,11 @@ tests and the frontend screens that expose it.
     destructive Git commands without explicit owner approval.
 
 ## Code quality and testing
+
+-   CI (`.github/workflows/ci.yml`) runs the same commands as above on
+    every push and pull request; keep it green and keep the two in sync.
+-   Seed and demo data go through the public API (`scripts/seed.sh`),
+    never through SQL inserts, and stay idempotent.
 
 -   Readable, explicit Java 8 code with meaningful names and small
     methods.

@@ -1,27 +1,28 @@
 import type { ReactNode } from 'react'
 
-import { Separator } from '@/components/ui/separator'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
+import { DemoBanner } from '@/demo/DemoBanner'
+import { ScrollToTop } from './ScrollToTop'
 import { AppSidebar } from './AppSidebar'
+import { BrandMark, Wordmark } from './BrandMark'
 
 /**
- * Persistent application shell: side navigation (collapsed into a drawer below 768px),
- * a compact top bar and the page content area.
+ * Persistent application shell: side navigation (icon rail when collapsed, a drawer below 768px)
+ * and the page content. There is no top bar on desktop; phones get a minimal one to open the drawer.
  */
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <SidebarProvider>
       <AppSidebar />
       <SidebarInset>
-        <header className="sticky top-0 z-10 flex h-12 shrink-0 items-center gap-2 border-b bg-card px-4">
-          <SidebarTrigger aria-label="Abrir ou fechar a navegação" className="-ml-1" />
-          <Separator orientation="vertical" className="mr-1 data-[orientation=vertical]:h-4" />
-          <span className="text-sm font-medium">SST Hub</span>
-          <span className="ml-auto hidden rounded-sm border border-dashed px-2 py-0.5 text-xs text-muted-foreground sm:inline">
-            Ambiente local · dados sintéticos
-          </span>
+        <header className="sticky top-0 z-10 flex h-12 shrink-0 items-center gap-2 border-b bg-card px-3 md:hidden">
+          <SidebarTrigger aria-label="Abrir a navegação" />
+          <BrandMark className="h-7 w-6" />
+          <Wordmark className="text-base" />
         </header>
+        <DemoBanner />
         <main className="flex-1 px-4 py-5 md:px-6">{children}</main>
+        <ScrollToTop />
       </SidebarInset>
     </SidebarProvider>
   )

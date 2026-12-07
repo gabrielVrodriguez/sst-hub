@@ -6,12 +6,13 @@ import { toast } from 'sonner'
 
 import { employeesApi, type EmployeeInput } from '@/api/employees'
 import { ErrorState } from '@/components/feedback/ErrorState'
-import { PageHeader } from '@/components/layout/PageHeader'
+import { RecordChip, RecordHeader } from '@/components/layout/RecordHeader'
 import { SectionPanel } from '@/components/layout/SectionPanel'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Detail } from '@/features/companies/CompanyDetailPage'
 import { formatDate } from '@/lib/dates'
+import { EmployeeExams } from './EmployeeExams'
 import { EmployeeForm } from './EmployeeForm'
 
 export function EmployeeDetailPage() {
@@ -34,10 +35,19 @@ export function EmployeeDetailPage() {
 
   return (
     <>
-      <PageHeader
+      <RecordHeader
+        eyebrow="Funcionário"
         title={title}
-        description={employee ? `${employee.jobTitle} · ${employee.department}` : undefined}
-        breadcrumbs={[{ label: 'Início', to: '/' }, { label: 'Funcionários', to: '/funcionarios' }, { label: title }]}
+        code={`#${id}`}
+        backTo="/funcionarios"
+        backLabel="Voltar para funcionários"
+        chips={employee && (
+          <>
+            <RecordChip label="Empresa">{employee.companyLegalName}</RecordChip>
+            <RecordChip label="Cargo">{employee.jobTitle}</RecordChip>
+            <RecordChip label="Setor">{employee.department}</RecordChip>
+          </>
+        )}
         actions={
           employee &&
           !editing && (
@@ -89,6 +99,11 @@ export function EmployeeDetailPage() {
             </dl>
           </SectionPanel>
         ))}
+      {employee && !editing && (
+        <div className="mt-4">
+          <EmployeeExams employeeId={employee.id} />
+        </div>
+      )}
     </>
   )
 }

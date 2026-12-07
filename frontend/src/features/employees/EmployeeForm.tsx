@@ -3,6 +3,7 @@ import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
 
 import type { EmployeeInput } from '@/api/employees'
+import { DatePicker } from '@/components/form/DatePicker'
 import { FormField } from '@/components/form/FormField'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -13,6 +14,7 @@ import { CompanyCombobox } from './CompanyCombobox'
 
 /** Minimum legal working age on the admission date (mirrors the backend rule). */
 export const MINIMUM_ADMISSION_AGE = 14
+const CURRENT_YEAR = new Date().getFullYear()
 
 const schema = z
   .object({
@@ -112,11 +114,19 @@ export function EmployeeForm({ defaultValues, mode, submitLabel, onSubmit, onCan
           <Input id="registrationNumber" aria-invalid={!!errors.registrationNumber} {...register('registrationNumber')} />
         </FormField>
         <FormField id="birthDate" label="Data de nascimento" required error={errors.birthDate?.message}>
-          <Input id="birthDate" type="date" max={todayIso()} aria-invalid={!!errors.birthDate} {...register('birthDate')} />
+          <Controller control={control} name="birthDate"
+            render={({ field }) => (
+              <DatePicker id="birthDate" value={field.value} onChange={field.onChange} max={todayIso()} invalid={!!errors.birthDate}
+                yearRange={{ from: CURRENT_YEAR - 100, to: CURRENT_YEAR }} />
+            )} />
         </FormField>
         <FormField id="admissionDate" label="Data de admissão" required error={errors.admissionDate?.message}
           description="Pode ser futura (exame admissional antes da admissão).">
-          <Input id="admissionDate" type="date" aria-invalid={!!errors.admissionDate} {...register('admissionDate')} />
+          <Controller control={control} name="admissionDate"
+            render={({ field }) => (
+              <DatePicker id="admissionDate" value={field.value} onChange={field.onChange} invalid={!!errors.admissionDate}
+                yearRange={{ from: CURRENT_YEAR - 60, to: CURRENT_YEAR + 1 }} />
+            )} />
         </FormField>
         <FormField id="jobTitle" label="Cargo" required error={errors.jobTitle?.message}>
           <Input id="jobTitle" aria-invalid={!!errors.jobTitle} {...register('jobTitle')} />

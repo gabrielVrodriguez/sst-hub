@@ -29,6 +29,12 @@ final class ConstraintViolations {
                 new ConflictException("cpf", "Já existe um funcionário com este CPF nesta empresa."));
         BY_CONSTRAINT.put("uk_employee_company_registration",
                 new ConflictException("registrationNumber", "Já existe um funcionário com esta matrícula nesta empresa."));
+        BY_CONSTRAINT.put("uk_exam_open_per_type",
+                new ConflictException("examType", "Este funcionário já tem um exame deste tipo em aberto."));
+        BY_CONSTRAINT.put("uk_exam_clinic_reference",
+                new ConflictException("clinicReference", "Este protocolo da clínica já está em uso em outro exame."));
+        BY_CONSTRAINT.put("uk_aso_exam",
+                new ConflictException("examId", "Este exame já tem um ASO emitido."));
     }
 
     private ConstraintViolations() {

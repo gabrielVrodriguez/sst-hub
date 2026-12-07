@@ -6,7 +6,7 @@
 
     <groupId>com.ssthub</groupId>
     <artifactId>sst-hub-parent</artifactId>
-    <version>0.2.0</version>
+    <version>1.0.0</version>
     <packaging>pom</packaging>
 
     <name>SST Hub</name>
@@ -37,6 +37,8 @@
         <hibernate-validator.version>6.0.23.Final</hibernate-validator.version>  <!-- same as WildFly 26.1.3 -->
         <jakarta-el.version>3.0.4</jakarta-el.version>
         <resteasy.version>4.7.7.Final</resteasy.version>  <!-- same as WildFly 26.1.3; lets REST tests build Responses -->
+        <yasson.version>1.0.11</yasson.version>  <!-- JSON-B provider shipped by WildFly 26.1.3 -->
+        <jakarta-json.version>1.1.6</jakarta-json.version>  <!-- JSON-P provider shipped by WildFly 26.1.3 -->
         <mysql-connector.version>8.4.0</mysql-connector.version>
         <testcontainers.version>1.21.4</testcontainers.version>  <!-- 2.x requires a newer JDK -->
         <flyway.version>9.22.3</flyway.version>  <!-- last Java 8 line; applies the same SQL migrations in tests -->
@@ -97,6 +99,14 @@
                 <artifactId>hibernate-core</artifactId>
                 <version>${hibernate.version}</version>
                 <scope>test</scope>
+                <exclusions>
+                    <!-- JDK 8 ships JAXB; this external runtime would also be picked up by the JDK's
+                         built-in JAX-WS in SOAP adapter tests and break fault serialization. -->
+                    <exclusion>
+                        <groupId>org.glassfish.jaxb</groupId>
+                        <artifactId>jaxb-runtime</artifactId>
+                    </exclusion>
+                </exclusions>
             </dependency>
             <dependency>
                 <groupId>org.hibernate.validator</groupId>
@@ -108,6 +118,18 @@
                 <groupId>org.glassfish</groupId>
                 <artifactId>jakarta.el</artifactId>
                 <version>${jakarta-el.version}</version>
+                <scope>test</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.eclipse</groupId>
+                <artifactId>yasson</artifactId>
+                <version>${yasson.version}</version>
+                <scope>test</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.glassfish</groupId>
+                <artifactId>jakarta.json</artifactId>
+                <version>${jakarta-json.version}</version>
                 <scope>test</scope>
             </dependency>
             <dependency>

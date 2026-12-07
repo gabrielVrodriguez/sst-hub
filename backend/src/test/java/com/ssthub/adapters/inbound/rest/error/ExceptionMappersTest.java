@@ -67,6 +67,55 @@ class ExceptionMappersTest {
     }
 
     @Test
+    @DisplayName("invalid state transition: 409 INVALID_STATE_TRANSITION with the pt-BR message")
+    void invalidStateTransition() {
+        Response response = new InvalidStateTransitionExceptionMapper().toResponse(
+                new com.ssthub.domain.exam.InvalidStateTransitionException(com.ssthub.domain.exam.ExamStatus.CANCELLED, "reagendar um exame"));
+
+        assertEquals(409, response.getStatus());
+        assertEquals("INVALID_STATE_TRANSITION", body(response).getCode());
+        assertEquals("Não é possível reagendar um exame com status \"Cancelado\".", body(response).getMessage());
+    }
+
+    @Test
+    @DisplayName("concurrent modification: 409 CONCURRENT_MODIFICATION")
+    void concurrentModification() {
+        Response response = new ConcurrentModificationExceptionMapper().toResponse(
+                new com.ssthub.application.common.ConcurrentModificationException("Recarregue."));
+
+        assertEquals(409, response.getStatus());
+        assertEquals("CONCURRENT_MODIFICATION", body(response).getCode());
+    }
+
+    @Test
+    @DisplayName("clinic failures: 422 not found, 503 unavailable, 502 invalid response")
+    void clinicFailures() {
+        ClinicIntegrationExceptionMapper mapper = new ClinicIntegrationExceptionMapper();
+
+        Response notFound = mapper.toResponse(new com.ssthub.application.exam.ClinicReferenceNotFoundException());
+        Response unavailable = mapper.toResponse(new com.ssthub.application.exam.ClinicUnavailableException("SocketTimeoutException"));
+        Response invalid = mapper.toResponse(new com.ssthub.application.exam.ClinicInvalidResponseException("sem conclusão"));
+
+        assertEquals(422, notFound.getStatus());
+        assertEquals("CLINIC_REFERENCE_NOT_FOUND", body(notFound).getCode());
+        assertEquals(503, unavailable.getStatus());
+        assertEquals("CLINIC_UNAVAILABLE", body(unavailable).getCode());
+        assertFalse(body(unavailable).getMessage().contains("SocketTimeoutException"));
+        assertEquals(502, invalid.getStatus());
+        assertEquals("CLINIC_INVALID_RESPONSE", body(invalid).getCode());
+    }
+
+    @Test
+    @DisplayName("state conflict outside the domain (e.g. retrying a processed event): 409 INVALID_STATE_TRANSITION")
+    void stateConflict() {
+        Response response = new StateConflictExceptionMapper().toResponse(
+                new com.ssthub.application.common.StateConflictException("Só é possível reprocessar eventos com status \"Falhou\"."));
+
+        assertEquals(409, response.getStatus());
+        assertEquals("INVALID_STATE_TRANSITION", body(response).getCode());
+    }
+
+    @Test
     @DisplayName("unreadable body: 400 MALFORMED_REQUEST, both as ProcessingException and as BadRequestException")
     void malformedRequest() {
         Response processing = new ProcessingExceptionMapper().toResponse(new ProcessingException(new JsonbException("bad")));

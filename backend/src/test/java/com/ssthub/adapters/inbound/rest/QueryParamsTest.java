@@ -37,6 +37,17 @@ class QueryParamsTest {
     }
 
     @Test
+    @DisplayName("optional enums: blank is absent, codes are parsed, unknown codes are validation errors")
+    void optionalEnums() {
+        assertNull(QueryParams.optionalEnum("status", "", com.ssthub.domain.exam.ExamStatus.class));
+        assertEquals(com.ssthub.domain.exam.ExamStatus.RESULT_PENDING,
+                QueryParams.optionalEnum("status", "RESULT_PENDING", com.ssthub.domain.exam.ExamStatus.class));
+        RequestValidationException error = assertThrows(RequestValidationException.class,
+                () -> QueryParams.optionalEnum("status", "DONE", com.ssthub.domain.exam.ExamStatus.class));
+        assertEquals("status", error.getViolations().get(0).getField());
+    }
+
+    @Test
     @DisplayName("optional ids: blank is absent, invalid is a validation error")
     void optionalIds() {
         assertNull(QueryParams.optionalId("companyId", " "));

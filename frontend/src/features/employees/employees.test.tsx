@@ -73,8 +73,8 @@ describe('NewEmployeePage', () => {
     renderPage(<NewEmployeePage />, { path: '/funcionarios/novo', route: '/funcionarios/novo?empresa=1' })
     await screen.findByRole('combobox')
     await fillValidEmployee()
-    await userEvent.type(screen.getByLabelText(/Data de nascimento/), '2013-01-01')
-    await userEvent.type(screen.getByLabelText(/Data de admissão/), '2026-12-01')
+    await userEvent.type(screen.getByLabelText(/Data de nascimento/), '01/01/2013')
+    await userEvent.type(screen.getByLabelText(/Data de admissão/), '01/12/2026')
 
     await userEvent.click(screen.getByRole('button', { name: 'Cadastrar funcionário' }))
 
@@ -91,8 +91,8 @@ describe('NewEmployeePage', () => {
     renderPage(<NewEmployeePage />, { path: '/funcionarios/novo', route: '/funcionarios/novo?empresa=1' })
     await screen.findByRole('combobox')
     await fillValidEmployee()
-    await userEvent.type(screen.getByLabelText(/Data de nascimento/), '1990-05-10')
-    await userEvent.type(screen.getByLabelText(/Data de admissão/), '2020-01-06')
+    await userEvent.type(screen.getByLabelText(/Data de nascimento/), '10/05/1990')
+    await userEvent.type(screen.getByLabelText(/Data de admissão/), '06/01/2020')
 
     await userEvent.click(screen.getByRole('button', { name: 'Cadastrar funcionário' }))
 

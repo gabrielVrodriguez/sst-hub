@@ -32,10 +32,16 @@ proprietary illustrations, copy or exact page composition.
 
 ### Application shell
 
-- Persistent left sidebar for primary modules; collapsible on smaller
-  screens.
-- Compact top bar for product identity, environment/context and user
-  actions.
+- Persistent left sidebar for primary modules. It collapses to an icon
+  rail: the brand mark turns into the collapse/expand control on hover
+  or keyboard focus, a click on the empty rail expands it, and Ctrl+B
+  toggles it. Below 768px it becomes a drawer.
+- No top bar on desktop. Phones get a minimal bar with the menu button
+  and the product name.
+- The sidebar footer holds the appearance menu (follow the system,
+  light, dark) and the demo-mode switch.
+- In demo mode, a sticky warning-tinted banner states "Modo
+  demonstração · somente leitura" with a one-click way out.
 - Main content area with breadcrumb, page title, concise description
   and contextual primary action.
 - Neutral page background with clear content surfaces.
@@ -69,44 +75,52 @@ proprietary illustrations, copy or exact page composition.
 - Avoid oversized KPI cards and decorative charts without a business
   purpose.
 
-## 4. Initial design tokens (provisional)
+## 4. Design tokens
 
-These values are a starting point for the SST Hub identity. They are not
-official colors or measurements from any other product and should be
-validated in the implemented interface.
+The identity follows the SST Hub mark (ADR-010). Values live in `frontend/src/index.css` and map to
+the shadcn/ui variables.
 
-| Token | Initial value | Use |
-|---|---|---|
-| `color-primary` | `#147A59` | Primary actions and restrained brand accents |
-| `color-primary-hover` | `#0F6248` | Hover/active primary controls |
-| `color-page` | `#F4F7F5` | Main application background |
-| `color-surface` | `#FFFFFF` | Panels, forms and tables |
-| `color-text` | `#202A25` | Main text |
-| `color-muted` | `#68756E` | Secondary text and labels |
-| `color-border` | `#DCE4DE` | Dividers and control borders |
-| `color-success` | `#21865A` | Successful states |
-| `color-warning` | `#B7791F` | Attention states |
-| `color-danger` | `#C43D3D` | Errors and destructive states |
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `brand` | `#32ADB4` | `#32ADB4` | The mark and the "SST Hub" wordmark only (logotype) |
+| `primary` | `#2D7890` | `#2A7D96` | Primary actions, active items, links (white text on it) |
+| `primary-hover` | `#24637A` | `#3290AB` | Hover and active primary controls |
+| `title` | `#2D7890` | `#6CC3D8` | Page titles, record names, section titles |
+| `page` (background) | `#F4F6F7` | `#0F1416` | Main application background |
+| `surface` (card) | `#FFFFFF` | `#161D20` | Panels, forms and tables |
+| `text` | `#3B4449` | `#E2E9EC` | Main text |
+| `muted` | `#657077` | `#9AA7AD` | Labels and secondary text |
+| `border` | `#E3E8EB` | `#2A363B` | Dividers and control borders |
+| `accent` | `#E7F1F4` | `#17313A` | Hover, active navigation, quiet highlights |
+| `success` / `warning` / `danger` | `#21865A` / `#B7791F` / `#C94343` | `#23875C` / `#A8701C` / `#D14F4F` | Status badges (white text) and status text |
 
-Typography should use a modern, highly legible sans-serif system stack.
-Use a restrained type scale with clear page titles, section headings,
-field labels and supporting text. Avoid very small text in dense forms.
+The dark theme follows the operating system by default; an explicit choice is remembered in the
+browser. Components use tokens only (never literal colors), so both themes come from the same markup.
 
-Spacing should follow a consistent scale (for example 4, 8, 12, 16, 24
-and 32 px). Border radii should be modest and consistent. Shadows
-should be subtle and reserved for elevation that needs to be perceived.
+Typography is Open Sans (variable): record names are bold and uppercase, and page and section titles
+are semibold in `title`. Labels are small, semibold and in normal case. Spacing follows a 4/8 px
+scale, and radii are small (about 5 px).
 
 ## 5. Component vocabulary
 
 Initial reusable components:
 
 - `AppShell`
-- `Sidebar` / `SidebarItem`
-- `TopBar`
+- `BrandMark` / `Wordmark` (the SST Hub mark and name)
+- `Sidebar` / `SidebarItem` (brand toggle, theme menu, demo switch)
+- `RecordHeader` / `RecordChip` (record pages: kind, name, identifier, context chips, actions;
+  sticky and condensing on scroll)
+- `SectionNav` (anchored section navigation on wide screens)
+- `SegmentedControl` (a few mutually exclusive options, all visible)
+- `ScrollToTop`
 - `Breadcrumbs`
 - `PageHeader`
 - `SectionPanel`
-- `FormField` and shared form controls
+- `FormField` and shared form controls: `SelectField` (design-system
+  select for short fixed lists), server-search comboboxes for large sets,
+  and `DatePicker` (typed dd/mm/aaaa or a pt-BR calendar). Native selects
+  and date inputs are not used, so controls look the same in every
+  browser and theme.
 - `DataTable` / `TableToolbar` / `Pagination`
 - `StatusBadge`
 - `InlineAlert` / `Toast`

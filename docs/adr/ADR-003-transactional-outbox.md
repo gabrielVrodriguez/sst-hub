@@ -1,6 +1,6 @@
 # ADR-003 — Transactional Outbox and local dispatch
 
-- **Status:** Accepted for the Outbox pattern; dispatcher mechanism pending technical spike
+- **Status:** Accepted. The dispatcher mechanism, pending when this ADR was written, is decided in [ADR-009](ADR-009-outbox-dispatcher.md).
 - **Date:** 2026-12-02
 
 ## Context

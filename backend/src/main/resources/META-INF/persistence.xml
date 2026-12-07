@@ -13,10 +13,18 @@
         <jta-data-source>java:jboss/datasources/SstHubDS</jta-data-source>
         <class>com.ssthub.adapters.outbound.persistence.CompanyEntity</class>
         <class>com.ssthub.adapters.outbound.persistence.EmployeeEntity</class>
+        <class>com.ssthub.adapters.outbound.persistence.ExamEntity</class>
+        <class>com.ssthub.adapters.outbound.persistence.ExamStatusHistoryEntity</class>
+        <class>com.ssthub.adapters.outbound.persistence.ExamResultEntity</class>
+        <class>com.ssthub.adapters.outbound.persistence.ClinicRequestLogEntity</class>
+        <class>com.ssthub.adapters.outbound.persistence.AsoEntity</class>
+        <class>com.ssthub.adapters.outbound.persistence.OutboxEventEntity</class>
         <exclude-unlisted-classes>true</exclude-unlisted-classes>
         <properties>
             <property name="hibernate.hbm2ddl.auto" value="validate"/>
             <property name="hibernate.dialect" value="org.hibernate.dialect.MySQL8Dialect"/>
+            <!-- Instants (e.g. status history) are written and read as UTC, independent of the JVM time zone. -->
+            <property name="hibernate.jdbc.time_zone" value="UTC"/>
         </properties>
     </persistence-unit>
 </persistence>
