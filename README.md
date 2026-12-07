@@ -11,7 +11,11 @@ O objetivo é mostrar uma stack corporativa legada (Java 8, Java EE 8, WildFly) 
 atuais: arquitetura hexagonal, integração WSDL-first, migrations versionadas, testes contra MySQL
 real, Docker e CI. Usa somente dados sintéticos; não é um sistema médico.
 
-[![Vídeo de visão geral do SST Hub (40 s)](docs/media/sst-hub-overview-poster.jpg)](docs/media/sst-hub-overview.mp4)
+
+
+
+https://github.com/user-attachments/assets/e7766f9d-b3ec-4c00-ba08-acc62020fb72
+
 
 ## Stack
 
