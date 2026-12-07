@@ -11,11 +11,7 @@ O objetivo é mostrar uma stack corporativa legada (Java 8, Java EE 8, WildFly) 
 atuais: arquitetura hexagonal, integração WSDL-first, migrations versionadas, testes contra MySQL
 real, Docker e CI. Usa somente dados sintéticos; não é um sistema médico.
 
-
-
-
 https://github.com/user-attachments/assets/e7766f9d-b3ec-4c00-ba08-acc62020fb72
-
 
 ## Stack
 
